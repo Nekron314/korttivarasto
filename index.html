@@ -170,6 +170,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <div id="adl"></div>
     <h3 class="sg">Käyttäjät</h3>
     <div id="adu"></div>
+    <h3 class="sg">Hintatarkistukset</h3>
+    <div id="adp"><p class="mu">Haetaan…</p></div>
     <h3 class="sg">Resurssit (Supabasen ilmainen taso)</h3>
     <div id="adr"><p class="mu">Haetaan…</p></div>
     <h3 class="sg">Varmuuskopio</h3>
@@ -281,7 +283,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <h3>Resurssit (pääkäyttäjä)</h3>
     <p>Pääkäyttäjä-ikkunan Resurssit-kohdassa näkyy tietokannan koko (tarkka, raja 500 Mt) ja kuukauden kaistan käyttö (sovelluksen oma arvio, raja 5 Gt) käyttäjittäin ja päivittäin. Palkki muuttuu punaiseksi, kun käyttöä on yli 80 %.</p>
     <h3>Hintapäivitys (pääkäyttäjä)</h3>
-    <p>Lisää → Hintapäivitys. 1) Lataa hinnoiteltavat rivit CSV:nä (enintään 4 999 erääntynyttä riviä; mitään ei poisteta). Hintaseuranta: jos hinta muuttuu alle 5 % tai 5 senttiä (suurempi raja), riviä ei ladata 3 päivään, ja jos se pysyy vakaana uudelleen, ei viikkoon. 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
+    <p>Lisää → Hintapäivitys. Epäilyttävät ehdotukset: yli 10-kertainen muutos jättää rivin pysyvästi automaattihinnoittelun ulkopuolelle; muut epäilyttävät (3–10-kertainen, 0 tai alle 0,25 €) menevät Pääkäyttäjä → Hintatarkistukset -listalle, jossa voit hyväksyä hinnan, jättää kortin pois automaatiosta tai yrittää seuraavassa ajossa. 1) Lataa hinnoiteltavat rivit CSV:nä (enintään 4 999 erääntynyttä riviä; mitään ei poisteta). Hintaseuranta: jos hinta muuttuu alle 5 % tai 5 senttiä (suurempi raja), riviä ei ladata 3 päivään, ja jos se pysyy vakaana uudelleen, ei viikkoon. 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
     <h3>Kortin kuva</h3>
     <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Kuva näkyy listan vasemmalla puolella, jos ruudulla on tilaa, ja muuten ruudun oikeassa reunassa, jotta korttien nimet jäävät näkyviin. Koon (pieni, keskikoko, suuri) tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
     <h3>Määrän korjaus päälistalla</h3>
@@ -2013,7 +2015,7 @@ $("hpd").onclick = async () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
   a.download = `paalista_hinnoitteluun_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
-  $("hpi").textContent = `Ladattu ${main.length} riviä. Erääntyneitä yhteensä ${due.due}` + (due.due > main.length ? ` – loput ${due.due - main.length} seuraavalla latauksella` : "") + `. Lepoajalla ${due.resting} riviä (hinta pysynyt vakaana).`;
+  $("hpi").textContent = `Ladattu ${main.length} riviä. Erääntyneitä yhteensä ${due.due}` + (due.due > main.length ? ` – loput ${due.due - main.length} seuraavalla latauksella` : "") + `. Lepoajalla ${due.resting} riviä (hinta pysynyt vakaana).` + (due.flagged || due.excluded ? ` Pääkäyttäjän tarkistettavana ${due.flagged}, pois automaatiosta ${due.excluded} (Pääkäyttäjä → Hintatarkistukset).` : "");
   say(`Hinnoiteltavat rivit ladattu: ${main.length} riviä (${a.download}).`);
 };
 function hpAnalyze(name, rows) {
@@ -2044,6 +2046,7 @@ function hpAnalyze(name, rows) {
       const o = {id: c.id, price: p, from: num(c.price), name: c.name, set: c.data?.setCode || ""};
       if (hasOld) o.old = norm(r[oi]);
       o.susp = (o.from > 0 && (p >= o.from * 3 || p <= o.from / 3)) || !!priceIssue(String(p));
+      o.big = p >= 10000 || (o.from > 0 && p > 0 && Math.max(p / o.from, o.from / p) >= 10);   // pysyvästi pois automaatiosta
       ch.set(c.id, o);
     }
   }
@@ -2064,8 +2067,13 @@ function hpRender(P) {
     (sus.length ? `<li class="er">${sus.length} epäilyttävää muutosta (hinta yli kolminkertaistuu tai putoaa alle kolmasosaan, tai uusi hinta on 0 / alle 0,25 €).</li>` : "") + "</ul>" +
     tbl(`Epäilyttävät muutokset (${sus.length})`, sus.slice(0, 50)) + tbl("Suurimmat muut muutokset", big);
   const b = [];
-  if (P.changes.length || P.sameList?.length) b.push(`<button data-hp="all">${P.changes.length ? `Päivitä kaikki (${P.changes.length})` : `Tallenna tarkistus (${P.sameList.length} riviä ennallaan)`}</button>`);
-  if (sus.length && P.changes.length > sus.length) b.push(`<button class="g" data-hp="safe">Päivitä, mutta ohita epäilyttävät (${P.changes.length - sus.length})</button>`);
+  const nBig = sus.filter(o => o.big).length, ok = P.changes.length - sus.length;
+  if (!sus.length && (P.changes.length || P.sameList?.length)) b.push(`<button data-hp="all">${P.changes.length ? `Päivitä kaikki (${P.changes.length})` : `Tallenna tarkistus (${P.sameList.length} riviä ennallaan)`}</button>`);
+  if (sus.length) {
+    b.push(`<button data-hp="safe">Päivitä ${ok} hintaa – epäilyttävät (${sus.length}) pääkäyttäjän tarkistettaviksi</button>`);
+    if (sus.length > nBig) b.push(`<button class="g" data-hp="all">Päivitä myös epäilyttävät alle 10× (${ok + sus.length - nBig})</button>`);
+  }
+  if (nBig) b.push(`<span class="mu" style="font-size:.85rem">${nBig} riviä, joiden hinta muuttuisi yli 10-kertaisesti, jätetään pysyvästi automaattihinnoittelun ulkopuolelle.</span>`);
   $("hpo").innerHTML = b.join("") || '<span class="mu">Ei päivitettävää.</span>';
 }
 $("hpf").onchange = async () => {
@@ -2075,7 +2083,8 @@ $("hpf").onchange = async () => {
 };
 $("hpo").onclick = async e => {
   const b = e.target.closest("[data-hp]"); if (!b || !hpPlan) return;
-  const chg = hpPlan.changes.filter(o => b.dataset.hp === "all" || !o.susp);
+  const chg = hpPlan.changes.filter(o => !o.susp || (b.dataset.hp === "all" && !o.big));
+  const flagList = hpPlan.changes.filter(o => o.susp && !chg.includes(o)).map(o => ({id: o.id, price: o.price}));
   const list = [...chg, ...(hpPlan.sameList || [])];   // ennallaan olevat mukaan hintaseurantaa varten
   if (!confirm(`Päivitetäänkö ${chg.length} päälistan rivin hinta tiedostosta ${hpPlan.name}?` + (hpPlan.sameList?.length ? `\n\nLisäksi ${hpPlan.sameList.length} rivin hinta on ennallaan: ne kirjataan tarkistetuiksi.` : ""))) return;
   for (const x of $("hpo").querySelectorAll("button")) x.disabled = true;
@@ -2087,9 +2096,12 @@ $("hpo").onclick = async e => {
     done += data.updated;
     say(`Päivitetään hintoja… ${Math.min(i + 1000, list.length)} / ${list.length}`);
   }
+  let fl = null;
+  if (flagList.length) { const r = await db.rpc("price_flag", {p_items: flagList}); if (!r.error) fl = r.data; }
   hpPlan = null; $("hpo").innerHTML = ""; await loadCards();
   say(`Hinnat päivitetty: ${done} riviä, tarkistetuiksi kirjattu ${list.length} riviä.` + (done < chg.length ? ` ${chg.length - done} riviä ohitettiin, koska ne oli ehditty siirtää koriin.` : ""));
-  $("hpr").innerHTML = `<p><b>Valmis:</b> ${done} riviä päivitetty.</p>`;
+  $("hpr").innerHTML = `<p><b>Valmis:</b> ${done} riviä päivitetty.` + (fl ? ` ${fl.flagged} riviä pääkäyttäjän tarkistettavana, ${fl.excluded} riviä jätetty pysyvästi automaattihinnoittelun ulkopuolelle (yli 10-kertainen muutos). <button class="g" id="hpflags">Avaa hintatarkistukset</button>` : "") + `</p>`;
+  $("hpflags") && ($("hpflags").onclick = () => { $("dlg17").close(); $("ad").click(); });
 };
 
 // ---------- roskakori ----------
@@ -2143,6 +2155,31 @@ function adminStartup() {
   if (Date.now() - lb > 7 * 86400000) say("Muistutus: täyttä varmuuskopiota ei ole ladattu viikkoon (Pääkäyttäjä → Lataa täysi varmuuskopio).", 0);
 }
 const ALK = {"tuonnin poisto": "Tuonnin poisto", hinta: "Poikkeava hinta", hinnat: "Paljon hinnanmuutoksia", myynti: "Suuri myynti", vienti: "Suuri vienti", virhe: "Virheilmoitus"};
+async function loadPriceFlags() {
+  const {data, error} = await db.rpc("price_flags_list");
+  if (error || !data) { $("adp").innerHTML = `<p class="er">${esc(error ? errText(error) : "Ei tietoja.")}</p>`; return; }
+  const fl = data.filter(x => !x.excluded), ex = data.filter(x => x.excluded);
+  const desc = x => `${esc(x.name)} <span class="mu">${esc([x.setcode, x.cond, x.lang, x.finish === "Foil" ? "foil" : "", x.loc].filter(Boolean).join(" · "))}</span>`;
+  const pct = x => x.price > 0 && x.proposed != null ? ` (${x.proposed >= x.price ? "+" : ""}${Math.round((x.proposed / x.price - 1) * 100)} %)` : "";
+  $("adp").innerHTML =
+    (fl.length ? `<p><b>${fl.length} odottaa päätöstä</b> – automaattihinnoittelu ehdotti epäilyttävää hintaa, eikä hintaa muutettu:</p><div class="wrap"><table><tbody>` +
+      fl.map(x => `<tr><td>${desc(x)}</td><td class="n">${num(x.price).toFixed(2)} → <b>${num(x.proposed).toFixed(2)}</b> €${pct(x)}</td><td>` +
+        `<button class="g" data-pf="accept" data-id="${x.id}">Hyväksy ehdotettu hinta</button> <button class="g" data-pf="exclude" data-id="${x.id}">Jätä pois automaatiosta</button> <button class="g" data-pf="retry" data-id="${x.id}">Yritä seuraavassa ajossa</button></td></tr>`).join("") + "</tbody></table></div>"
+      : '<p class="mu">Ei tarkistettavia hintaehdotuksia.</p>') +
+    (ex.length ? `<details style="margin-top:6px"><summary>${ex.length} korttiriviä pois automaattihinnoittelusta</summary><div class="wrap"><table><tbody>` +
+      ex.map(x => `<tr><td>${desc(x)}</td><td class="n">${num(x.price).toFixed(2)} €${x.proposed != null ? ` <span class="mu">(ehdotettu ${num(x.proposed).toFixed(2)} €)</span>` : ""}</td><td class="mu">${esc(x.note || "")}</td><td><button class="g" data-pf="include" data-id="${x.id}">Palauta automaattihinnoitteluun</button></td></tr>`).join("") + "</tbody></table></div></details>" : "");
+}
+$("adp").onclick = async e => {
+  const b = e.target.closest("[data-pf]"); if (!b) return;
+  const a = b.dataset.pf;
+  if (a === "accept" && !confirm("Otetaanko automaattihinnoittelun ehdottama hinta käyttöön tälle riville?")) return;
+  b.disabled = true;
+  const {error} = await db.rpc("price_flag_decide", {p_card: Number(b.dataset.id), p_action: a});
+  if (error) say(errText(error), 1);
+  else say({accept: "Hinta hyväksytty.", exclude: "Kortti jätetty pois automaattihinnoittelusta.", retry: "Kortti tulee mukaan seuraavaan hinnoitteluajoon.", include: "Kortti palautettu automaattihinnoitteluun."}[a]);
+  if (a === "accept") loadCards();
+  loadPriceFlags();
+};
 const mb = b => (b / 1048576).toLocaleString("fi-FI", {maximumFractionDigits: b < 10485760 ? 1 : 0}) + " Mt";
 async function loadUsage() {
   const {data: d, error} = await db.rpc("admin_usage");
@@ -2165,7 +2202,7 @@ async function loadAdmin() {
   $("adl").innerHTML = '<p class="mu">Haetaan…</p>'; $("adu").innerHTML = "";
   const lb = Number(localStorage.getItem("varmuuskopio_json") || 0);
   $("adbs").textContent = lb ? `Viimeksi ladattu tältä laitteelta: ${new Date(lb).toLocaleString("fi-FI")}` : "Ei vielä ladattu tältä laitteelta.";
-  flushUsage().then(loadUsage);
+  flushUsage().then(loadUsage); loadPriceFlags();
   const [a, u] = await Promise.all([db.rpc("alerts_list", {p_limit: 100}), db.rpc("admin_users")]);
   if (a.error) $("adl").innerHTML = `<p class="er">${esc(errText(a.error))}</p>`;
   else {
