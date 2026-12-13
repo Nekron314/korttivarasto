@@ -184,7 +184,9 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <div class="row"><button class="g" id="wc">Peruuta pyyntö</button></div></div></dialog>
   <dialog id="dlg17"><div class="dp" style="max-width:900px">
     <div class="row"><b>Hintapäivitys (esim. TCG PowerTools)</b><span class="mu">Vain pääkäyttäjä</span><button class="g sp" id="hpx">Sulje</button></div>
-    <p><b>1.</b> Lataa koko päälista tuontimuodossa. Mitään ei poisteta. <button id="hpd">Lataa päälista (CSV)</button></p>
+    <p><b>1.</b> Lataa hinnoiteltavat rivit tuontimuodossa (enintään 4 999, PowerToolsin raja). Mitään ei poisteta. <button id="hpd">Lataa hinnoiteltavat (CSV)</button></p>
+    <p id="hpi" class="mu" style="font-size:.85rem;margin-top:-6px"></p>
+    <p class="mu" style="font-size:.85rem">Hintaseuranta: jos hinta muuttuu alle 5 % tai alle 5 senttiä (suurempi raja), riviä ei ladata 3 päivään; jos hinta pysyy vakaana toisenkin kerran, ei viikkoon. Isompi muutos palauttaa rivin heti jonoon. Ensin ladataan koskaan tarkistamattomat, sitten pisimpään tarkistamatta olleet.</p>
     <p><b>2.</b> Tuo tiedosto hinnoitteluohjelmaan, päivitä hinnat ja tallenna tulos.</p>
     <p><b>3.</b> Valitse hinnoiteltu tiedosto: <input id="hpf" type="file" accept=".csv,text/csv"></p>
     <p class="mu" style="font-size:.85rem">Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity, listedAt ja countryEdition. Tiedoston ylimääräiset sarakkeet, joita tuonnissa ei tallenneta (esim. erikieliset nimet), ohitetaan. Vain päälistan hinnat muuttuvat; koreissa olevien korttien hinnat, määrät ja historia säilyvät ennallaan. Ennen tallennusta näet yhteenvedon.</p>
@@ -279,7 +281,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <h3>Resurssit (pääkäyttäjä)</h3>
     <p>Pääkäyttäjä-ikkunan Resurssit-kohdassa näkyy tietokannan koko (tarkka, raja 500 Mt) ja kuukauden kaistan käyttö (sovelluksen oma arvio, raja 5 Gt) käyttäjittäin ja päivittäin. Palkki muuttuu punaiseksi, kun käyttöä on yli 80 %.</p>
     <h3>Hintapäivitys (pääkäyttäjä)</h3>
-    <p>Lisää → Hintapäivitys. 1) Lataa päälista CSV:nä (mitään ei poisteta). 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
+    <p>Lisää → Hintapäivitys. 1) Lataa hinnoiteltavat rivit CSV:nä (enintään 4 999 erääntynyttä riviä; mitään ei poisteta). Hintaseuranta: jos hinta muuttuu alle 5 % tai 5 senttiä (suurempi raja), riviä ei ladata 3 päivään, ja jos se pysyy vakaana uudelleen, ei viikkoon. 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
     <h3>Kortin kuva</h3>
     <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Kuva näkyy listan vasemmalla puolella, jos ruudulla on tilaa, ja muuten ruudun oikeassa reunassa, jotta korttien nimet jäävät näkyviin. Koon (pieni, keskikoko, suuri) tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
     <h3>Määrän korjaus päälistalla</h3>
@@ -1997,8 +1999,13 @@ const HP_SKIP = new Set(["price", "oldPrice", "quantity", "listedAt", "countryEd
 let hpPlan = null;
 $("hp").onclick = () => { $("hpr").innerHTML = ""; $("hpo").innerHTML = ""; $("hpf").value = ""; hpPlan = null; $("dlg17").showModal(); };
 $("hpx").onclick = () => $("dlg17").close();
-$("hpd").onclick = () => {
-  const main = cards.filter(isMain);
+$("hpd").onclick = async () => {
+  $("hpd").disabled = true;
+  const {data: due, error} = await db.rpc("price_due", {p_limit: 4999});
+  $("hpd").disabled = false;
+  if (error) return say(errText(error), 1);
+  const want = new Set(due.ids), main = cards.filter(c => isMain(c) && want.has(c.id));
+  if (!main.length) return say(`Ei hinnoiteltavaa: kaikki ${due.total} päälistan riviä ovat seurannan lepoajalla.`);
   const more = new Set(); for (const c of main) for (const k of Object.keys(c.data || {})) if (!VIENTI.includes(k) && !k.startsWith("_")) more.add(k);
   // oldPrice ja countryEdition jätetään pois: PowerTools ei tunnista niitä automaattisesti, eikä niitä tarvita hinnoittelussa
   const cs = [...VIENTI, ...more].filter(k => k !== "oldPrice" && k !== "countryEdition");
@@ -2006,7 +2013,8 @@ $("hpd").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
   a.download = `paalista_hinnoitteluun_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
-  say(`Päälista ladattu: ${main.length} riviä (${a.download}).`);
+  $("hpi").textContent = `Ladattu ${main.length} riviä. Erääntyneitä yhteensä ${due.due}` + (due.due > main.length ? ` – loput ${due.due - main.length} seuraavalla latauksella` : "") + `. Lepoajalla ${due.resting} riviä (hinta pysynyt vakaana).`;
+  say(`Hinnoiteltavat rivit ladattu: ${main.length} riviä (${a.download}).`);
 };
 function hpAnalyze(name, rows) {
   const head = rows.shift().map(h => h.trim());
@@ -2020,7 +2028,7 @@ function hpAnalyze(name, rows) {
   const byKey = new Map();
   for (const c of cards.filter(isMain)) { const k = keyOf(f => cget(c, f)); (byKey.get(k) || byKey.set(k, []).get(k)).push(c); }
   const hasOld = head.includes("oldPrice"), pi = head.indexOf("price"), oi = head.indexOf("oldPrice");
-  const ch = new Map(), seen = new Set(); let unmatched = 0, noPrice = 0, same = 0, total = 0;
+  const ch = new Map(), seen = new Set(), sameIds = new Map(); let unmatched = 0, noPrice = 0, same = 0, total = 0;
   const unm = [];
   for (const r of rows) {
     if (r.length === head.length && r.every((v, i) => v.trim() === head[i])) continue;
@@ -2031,7 +2039,8 @@ function hpAnalyze(name, rows) {
     if (!list) { unmatched++; if (unm.length < 10) unm.push(norm(r[head.indexOf("name")])); continue; }
     seen.add(k);
     for (const c of list) {
-      if (Math.abs(num(c.price) - p) < 0.0005) { ch.delete(c.id); same++; continue; }
+      if (Math.abs(num(c.price) - p) < 0.0005) { ch.delete(c.id); sameIds.set(c.id, p); same++; continue; }
+      sameIds.delete(c.id);
       const o = {id: c.id, price: p, from: num(c.price), name: c.name, set: c.data?.setCode || ""};
       if (hasOld) o.old = norm(r[oi]);
       o.susp = (o.from > 0 && (p >= o.from * 3 || p <= o.from / 3)) || !!priceIssue(String(p));
@@ -2039,7 +2048,7 @@ function hpAnalyze(name, rows) {
     }
   }
   const missingMain = [...byKey].filter(([k]) => !seen.has(k)).reduce((t, [, l]) => t + l.length, 0);
-  return {name, total, changes: [...ch.values()], unmatched, unm, noPrice, same, missingMain, hasOld};
+  return {name, total, changes: [...ch.values()], unmatched, unm, noPrice, same, sameList: [...sameIds].map(([id, price]) => ({id, price})), missingMain, hasOld};
 }
 function hpRender(P) {
   const sus = P.changes.filter(o => o.susp), up = P.changes.filter(o => o.price > o.from).length;
@@ -2055,7 +2064,7 @@ function hpRender(P) {
     (sus.length ? `<li class="er">${sus.length} epäilyttävää muutosta (hinta yli kolminkertaistuu tai putoaa alle kolmasosaan, tai uusi hinta on 0 / alle 0,25 €).</li>` : "") + "</ul>" +
     tbl(`Epäilyttävät muutokset (${sus.length})`, sus.slice(0, 50)) + tbl("Suurimmat muut muutokset", big);
   const b = [];
-  if (P.changes.length) b.push(`<button data-hp="all">Päivitä kaikki (${P.changes.length})</button>`);
+  if (P.changes.length || P.sameList?.length) b.push(`<button data-hp="all">${P.changes.length ? `Päivitä kaikki (${P.changes.length})` : `Tallenna tarkistus (${P.sameList.length} riviä ennallaan)`}</button>`);
   if (sus.length && P.changes.length > sus.length) b.push(`<button class="g" data-hp="safe">Päivitä, mutta ohita epäilyttävät (${P.changes.length - sus.length})</button>`);
   $("hpo").innerHTML = b.join("") || '<span class="mu">Ei päivitettävää.</span>';
 }
@@ -2066,8 +2075,9 @@ $("hpf").onchange = async () => {
 };
 $("hpo").onclick = async e => {
   const b = e.target.closest("[data-hp]"); if (!b || !hpPlan) return;
-  const list = hpPlan.changes.filter(o => b.dataset.hp === "all" || !o.susp);
-  if (!confirm(`Päivitetäänkö ${list.length} päälistan rivin hinta tiedostosta ${hpPlan.name}?`)) return;
+  const chg = hpPlan.changes.filter(o => b.dataset.hp === "all" || !o.susp);
+  const list = [...chg, ...(hpPlan.sameList || [])];   // ennallaan olevat mukaan hintaseurantaa varten
+  if (!confirm(`Päivitetäänkö ${chg.length} päälistan rivin hinta tiedostosta ${hpPlan.name}?` + (hpPlan.sameList?.length ? `\n\nLisäksi ${hpPlan.sameList.length} rivin hinta on ennallaan: ne kirjataan tarkistetuiksi.` : ""))) return;
   for (const x of $("hpo").querySelectorAll("button")) x.disabled = true;
   let done = 0;
   for (let i = 0; i < list.length; i += 1000) {
@@ -2078,7 +2088,7 @@ $("hpo").onclick = async e => {
     say(`Päivitetään hintoja… ${Math.min(i + 1000, list.length)} / ${list.length}`);
   }
   hpPlan = null; $("hpo").innerHTML = ""; await loadCards();
-  say(`Hinnat päivitetty: ${done} riviä.` + (done < list.length ? ` ${list.length - done} riviä ohitettiin, koska ne oli ehditty siirtää koriin.` : ""));
+  say(`Hinnat päivitetty: ${done} riviä, tarkistetuiksi kirjattu ${list.length} riviä.` + (done < chg.length ? ` ${chg.length - done} riviä ohitettiin, koska ne oli ehditty siirtää koriin.` : ""));
   $("hpr").innerHTML = `<p><b>Valmis:</b> ${done} riviä päivitetty.</p>`;
 };
 
