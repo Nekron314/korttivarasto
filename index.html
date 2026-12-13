@@ -84,7 +84,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
 .menu .mmb{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:var(--s);border:1px solid var(--ln);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.2)}.menu .mmb button{text-align:left}
 #th th.so{cursor:pointer;user-select:none;position:relative}#th .rz{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:2;touch-action:none}#th .rz:hover,#th .rz.on{background:var(--ac);opacity:.5}body.rzing{cursor:col-resize;user-select:none}#th th.so:hover{color:var(--ac)}#th th.on{color:var(--ac)}
 #fbox{gap:6px 8px;margin-top:8px;font-size:.85rem}#fbox select,#fbox input{padding:4px 8px;font-size:.85rem}#fbox .on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
-#cimg{position:fixed;left:8px;z-index:30;background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}#cimg img{display:block;border-radius:8px}#cimg small{display:block;text-align:center;color:var(--mu);font-size:.65rem;margin-top:2px}#cimg.hide{display:none}
+#cimg{position:fixed;left:8px;opacity:.97;z-index:30;background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}#cimg img{display:block;border-radius:8px}#cimg small{display:block;text-align:center;color:var(--mu);font-size:.65rem;margin-top:2px}#cimg.hide{display:none}
 #qty.qhi{background:var(--ac);color:#fff;font-weight:700;border-color:var(--ac)}
 #qwarn{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#qwarn.hide{display:none}#qwarn>div{background:var(--s);border:2px solid var(--ac);border-radius:12px;padding:18px 22px;max-width:440px;font-size:1.05rem}
 .stt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.stt>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px}.stt .big{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
@@ -211,7 +211,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <h3 class="sg">Ulkoasu</h3>
     <div class="row"><label>Teema <select id="s_theme"><option value="auto">Automaattinen (laitteen mukaan)</option><option value="light">Vaalea</option><option value="dark">Tumma</option></select></label>
     <label>Tekstin koko <select id="s_fs"><option value="S">Pieni</option><option value="M">Normaali</option><option value="L">Suuri</option><option value="XL">Erittäin suuri</option></select></label></div>
-    <div class="row" style="margin-top:8px"><label>Kortin kuva valitulle riville <select id="s_img"><option value="normal">Suuri (n. 60–100 kt)</option><option value="small">Pieni (n. 10–15 kt)</option><option value="off">Ei kuvaa</option></select></label></div>
+    <div class="row" style="margin-top:8px"><label>Kortin kuva valitulle riville <select id="s_img"><option value="normal">Keskikoko (oletus)</option><option value="large">Suuri</option><option value="small">Pieni (kevein, n. 10–15 kt)</option><option value="off">Ei kuvaa</option></select></label></div>
     <h3 class="sg">Lisäys</h3>
     <div class="row"><label>Oletusmäärä (kpl) <input id="s_qty" type="number" min="1" max="999" style="width:80px"></label></div>
     <h3 class="sg">Äänet</h3>
@@ -281,7 +281,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <h3>Hintapäivitys (pääkäyttäjä)</h3>
     <p>Lisää → Hintapäivitys. 1) Lataa päälista CSV:nä (mitään ei poisteta). 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
     <h3>Kortin kuva</h3>
-    <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Koon tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
+    <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Kuva näkyy listan vasemmalla puolella, jos ruudulla on tilaa, ja muuten ruudun oikeassa reunassa, jotta korttien nimet jäävät näkyviin. Koon (pieni, keskikoko, suuri) tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
     <h3>Määrän korjaus päälistalla</h3>
     <p>Klikkaa päälistan quantity-saraketta, kirjoita uusi määrä ja paina Enter (Esc peruu). Muutos kirjautuu historiaan nimellä "määrä muutettu". Määrä 0 poistaa rivin päälistalta, ja se sekä yli 20 kpl:n muutos kysyvät vahvistuksen. Yli 20 kpl:n muutoksesta pääkäyttäjä saa hälytyksen.</p>
     <h3>Määrä nuolinäppäimillä</h3>
@@ -824,15 +824,19 @@ async function showPreview(c, k) {
   let u; try { u = await cardImgUrl(k, S.img === "small" ? "small" : "normal"); } catch { u = null; }
   if (imgFor !== k || hits[sel] !== c) return;
   if (!u) return hidePreview();
-  const im = $("cimgi"), w = S.img === "small" ? 146 : 244;
+  const im = $("cimgi"), w = S.img === "small" ? 130 : S.img === "large" ? 230 : 175;
   im.width = w; im.height = Math.round(w * 680 / 488);
   im.onload = () => { if (imgFor !== k) return; placePreview(); $("cimg").classList.remove("hide"); };
   im.onerror = () => { imgMiss.add(k); hidePreview(); };
   im.alt = c.name || ""; im.src = u;
   if (im.complete && im.naturalWidth) im.onload();
 }
+// Sijainti: taulukon vasemmalla puolella, jos tilaa on; muuten ruudun oikeaan reunaan, jotta korttien nimet jäävät näkyviin.
 function placePreview() {
-  const tr = $("tb").querySelector("tr.sel"), h = $("cimgi").height + 24;
+  const tr = $("tb").querySelector("tr.sel"), h = $("cimgi").height + 24, w = $("cimgi").width + 14;
+  const tl = ($("tb").closest?.("table") || $("tb")).getBoundingClientRect?.().left ?? 0;
+  if (tl >= w + 16) { $("cimg").style.left = Math.round(tl - w - 10) + "px"; $("cimg").style.right = "auto"; }
+  else { $("cimg").style.left = "auto"; $("cimg").style.right = "16px"; }
   let top = tr ? tr.getBoundingClientRect().top - 20 : 80;
   top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
   $("cimg").style.top = top + "px";
