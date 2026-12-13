@@ -2000,7 +2000,8 @@ $("hpx").onclick = () => $("dlg17").close();
 $("hpd").onclick = () => {
   const main = cards.filter(isMain);
   const more = new Set(); for (const c of main) for (const k of Object.keys(c.data || {})) if (!VIENTI.includes(k) && !k.startsWith("_")) more.add(k);
-  const cs = [...VIENTI, ...more];
+  // oldPrice ja countryEdition jätetään pois: PowerTools ei tunnista niitä automaattisesti, eikä niitä tarvita hinnoittelussa
+  const cs = [...VIENTI, ...more].filter(k => k !== "oldPrice" && k !== "countryEdition");
   const csv = [cs.join(","), ...main.map(c => cs.map(k => csvQ(cget(c, k))).join(","))].join("\n") + "\n";
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
