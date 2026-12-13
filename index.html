@@ -1,0 +1,2344 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Korttivarasto</title>
+<style>
+:root{--bg:#f6f7f9;--s:#fff;--ink:#1b2430;--mu:#5d6b7c;--ln:#d9dee5;--ac:#0b6e8a;--er:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14181d;--s:#1c2229;--ink:#e6ebf1;--mu:#97a4b4;--ln:#323b45;--ac:#4cb8d6;--er:#ff7b6b}:root:not([data-theme=light]) button{color:#0d1318!important}:root:not([data-theme=light]) button.g{color:var(--ink)!important}}
+:root[data-theme=dark]{--bg:#14181d;--s:#1c2229;--ink:#e6ebf1;--mu:#97a4b4;--ln:#323b45;--ac:#4cb8d6;--er:#ff7b6b}
+:root[data-theme=dark] button{color:#0d1318!important}:root[data-theme=dark] button.g{color:var(--ink)!important}
+html{font-size:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:.9375rem/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1400px;margin:0 auto;padding:20px 16px 60px}
+.box{background:var(--s);border:1px solid var(--ln);border-radius:10px;padding:14px;margin-bottom:14px}
+input,button{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid var(--ln);background:var(--s);color:var(--ink)}
+button{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600;cursor:pointer}
+button.g{background:var(--s);color:var(--ink);border-color:var(--ln)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{margin-left:auto}
+.mu{color:var(--mu)}.er{color:var(--er);font-weight:600}
+#q{width:100%;font-size:1.2rem;padding:12px 14px}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+#login{max-width:340px;margin:12vh auto}
+#login input{width:100%;margin-bottom:10px}
+.hide{display:none}
+tr.sel td{background:rgba(11,110,138,.2)}
+tr.hl td{background:rgba(240,160,40,.35);font-weight:700}
+.row #q{flex:1;width:auto;min-width:200px}
+td button{padding:3px 10px}
+#app:not(.hide){display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:0 14px;align-items:start}
+#app>*{grid-column:1}
+#side{grid-column:2;grid-row:1/span 30;position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}
+@media(max-width:800px){#app:not(.hide){display:block}#side{position:static;margin-top:14px}}
+.thumb{background:var(--s);border:1px solid var(--ln);border-radius:10px;padding:8px 10px;margin:8px 0;cursor:pointer}
+.thumb.act{border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.thumb kbd{font-size:.7rem;font-weight:600;border:1px solid var(--ln);border-radius:4px;padding:0 4px;margin-right:6px;color:var(--mu);background:var(--bg)}
+.thumb span{display:block;font-size:.85rem}.thumb .v{font-size:1.1rem;font-weight:700}
+dialog{border:1px solid var(--ln);border-radius:12px;background:var(--s);color:var(--ink);padding:0;width:min(1000px,95vw)}
+dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
+#dc{color:var(--er)!important;border-color:var(--er)}
+#ui{color:var(--er)!important;border-color:var(--er)}
+#err{position:fixed;left:0;right:0;top:0;z-index:99;background:#b3261e;color:#fff;padding:10px 14px;font-weight:600}#err #errt{cursor:pointer}#err button{padding:2px 10px;margin-left:8px;font-size:.8rem;color:var(--ink)!important}button.warn{background:#b3261e!important;color:#fff!important;border-color:#b3261e!important}
+#app:not(.hide){grid-template-columns:minmax(0,1fr) 300px}
+.srow{display:flex;gap:6px;align-items:stretch}.srow .thumb{flex:1;min-width:0}
+.slot{width:56px;min-height:48px;display:flex;flex-wrap:wrap;gap:2px;align-content:center;justify-content:center;border:1px dashed var(--ln);border-radius:10px;margin:8px 0;cursor:pointer}
+.av{font-size:1.5rem;line-height:1.2;user-select:none}.av.me{cursor:grab;outline:2px solid var(--ac);border-radius:50%}
+#app:not(.hide){grid-template-columns:minmax(0,1fr) 330px}
+.t1{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.t1 b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t1 .v{display:inline;font-size:1rem;font-weight:700;white-space:nowrap}
+.t2{font-size:.8rem;overflow-wrap:anywhere}
+.avw{display:flex;flex-direction:column;align-items:center;max-width:54px}.avw small{font-size:.6rem;line-height:1.1;max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mu)}
+.av img{width:28px;height:28px;border-radius:50%;object-fit:cover;display:block}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 4px}
+.tile{position:relative;background:var(--s);border:1px solid var(--ln);border-radius:8px;padding:6px 26px 6px 8px;cursor:pointer;min-height:52px}
+.tile .tn{font-size:.85rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile .tv{font-size:.95rem;font-weight:700;white-space:nowrap}
+.tile .ta{display:flex;gap:2px;flex-wrap:wrap;margin-top:2px}
+.tile .to{position:absolute;right:3px;top:3px;padding:0 6px;line-height:1.4}
+.tile kbd{font-size:.65rem;font-weight:600;border:1px solid var(--ln);border-radius:4px;padding:0 3px;margin-right:4px;color:var(--mu);background:var(--bg)}
+.av.s{font-size:1rem}.av.s img{width:18px;height:18px}
+.grp{margin-top:10px;border-top:1px solid var(--ln);padding-top:6px}
+.ghead{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:center}
+.ghead b{font-size:1rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb{display:flex;gap:4px}.gb button{padding:1px 7px}
+.gv{width:100%;font-size:.85rem}
+.c1{color:#d9730d}.c2{color:#2563eb}.c3{color:#15803d}.c4{color:#db2777}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .c1{color:#ffa94d}:root:not([data-theme=light]) .c2{color:#6ea8ff}:root:not([data-theme=light]) .c3{color:#4ade80}:root:not([data-theme=light]) .c4{color:#f472b6}}
+:root[data-theme=dark] .c1{color:#ffa94d}:root[data-theme=dark] .c2{color:#6ea8ff}:root[data-theme=dark] .c3{color:#4ade80}:root[data-theme=dark] .c4{color:#f472b6}
+#ibox{padding:6px 10px;margin-bottom:8px;font-size:.8rem}#ibox .row{gap:8px}#ibox button{padding:1px 8px;font-size:.75rem}
+.imp.sm{padding:2px 0}.imp.sm .row{gap:8px;flex-wrap:nowrap}.imp.sm .fn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1 1 auto}.imp.sm .row>*{flex:0 0 auto}.imp.sm .row>.fn{flex:1 1 auto}.imp.sm details{margin:0}.imp.sm summary{font-size:.75rem}
+.imp{padding:6px 0;border-top:1px solid var(--ln)}.imp:first-child{border-top:0}.imp summary{cursor:pointer;color:var(--mu)}.imp .ll{margin:4px 0 0 16px;overflow-wrap:anywhere}
+.sg{margin:14px 0 4px;font-size:1rem}.sg:first-of-type{margin-top:6px}
+.ck{display:inline-flex;gap:4px;align-items:center;margin-right:10px}.ck input{padding:0}
+.pe{cursor:pointer;border-bottom:1px dashed #888}
+.menu{position:relative}.menu summary{list-style:none;cursor:pointer;padding:8px 12px;border:1px solid var(--ln);border-radius:8px;background:var(--s);font-weight:600}.menu summary::-webkit-details-marker{display:none}
+.menu .mmb{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:var(--s);border:1px solid var(--ln);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.2)}.menu .mmb button{text-align:left}
+#th th.so{cursor:pointer;user-select:none;position:relative}#th .rz{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:2;touch-action:none}#th .rz:hover,#th .rz.on{background:var(--ac);opacity:.5}body.rzing{cursor:col-resize;user-select:none}#th th.so:hover{color:var(--ac)}#th th.on{color:var(--ac)}
+#fbox{gap:6px 8px;margin-top:8px;font-size:.85rem}#fbox select,#fbox input{padding:4px 8px;font-size:.85rem}#fbox .on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+#cimg{position:fixed;left:8px;z-index:30;background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}#cimg img{display:block;border-radius:8px}#cimg small{display:block;text-align:center;color:var(--mu);font-size:.65rem;margin-top:2px}#cimg.hide{display:none}
+#qty.qhi{background:var(--ac);color:#fff;font-weight:700;border-color:var(--ac)}
+#qwarn{position:fixed;inset:0;z-index:98;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}#qwarn.hide{display:none}#qwarn>div{background:var(--s);border:2px solid var(--ac);border-radius:12px;padding:18px 22px;max-width:440px;font-size:1.05rem}
+.stt{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:8px 0}.stt>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px}.stt .big{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--ac);border-radius:0 4px 4px 0;min-width:2px}td.bw{width:45%}
+</style>
+<style id="cwst"></style>
+</head>
+<body>
+<div id="cimg" class="hide"><img id="cimgi" alt=""><small id="cimgt">Kuva: Scryfall</small></div>
+<div id="qwarn" class="hide"><div><b>Määrän nosto</b><p id="qwt"></p><p class="mu" style="margin-bottom:0">Sulje tämä ilmoitus painamalla mitä tahansa näppäintä.</p></div></div>
+<div id="err" class="hide"><span id="errt" title="Sulje klikkaamalla"></span> <button class="g" id="errb">Ilmoita pääkäyttäjälle</button> <button class="g" id="errx">Sulje</button></div>
+<main>
+<div id="login" class="box hide">
+  <h2 style="margin-top:0">Korttivarasto</h2>
+  <input id="em" type="email" placeholder="Sähköposti" autocomplete="username">
+  <input id="pw" type="password" placeholder="Salasana" autocomplete="current-password">
+  <button id="in" style="width:100%">Kirjaudu</button>
+  <p id="lerr" class="er"></p>
+</div>
+
+<div id="app" class="hide">
+  <div class="row box">
+    <b>Korttivarasto</b><span id="who" class="mu"></span>
+    <button class="g sp" id="sb">Myydyt kortit</button><button class="g" id="sto">Tilastot</button><button class="g" id="hi">Historia</button><button class="g hide" id="rp">Myyntiraportti</button><button class="g hide" id="ad">Pääkäyttäjä</button><details class="menu" id="mm"><summary>Lisää ▾</summary><div class="mmb"><button class="g" id="ref">Päivitä</button><button class="g hide" id="hp">Hintapäivitys</button><button class="g" id="tr">Roskakori</button><button class="g" id="xt">Vienti</button><button class="g" id="bk">Lataa varmuuskopio</button><button class="g" id="st">Asetukset</button><button class="g" id="oh">Ohjeet</button></div></details><button class="g" id="out">Kirjaudu ulos</button>
+  </div>
+
+  <div class="box">
+    <div class="row">
+      <b>Tuo CSV</b>
+      <input id="f" type="file" accept=".csv,text/csv">
+      <button id="imp" disabled>Tuo tietokantaan</button>
+      <button class="g" id="ck" disabled>Tarkista tiedosto</button>
+      <button class="g" id="ui">Poista viimeisin tuonti</button>
+    </div>
+    <p id="isum" class="mu" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="box" id="ibox">
+    <div class="row"><b>Viimeisimmät tuonnit</b><button class="g sp" id="ia">Kaikki tuonnit</button></div>
+    <div id="il"></div>
+  </div>
+
+  <div class="box row hide" id="xbox">
+    <b>Vie CSV</b><label>Peruste <select id="xm"><option value="a">Nimen alkukirjain</option><option value="s">Setti (setCode)</option><option value="h">Nykyiset hakutulokset ja suodattimet</option></select></label>
+    <label id="xll"><span id="xlt">Alkukirjain</span> <input id="xl" maxlength="3" style="width:80px" placeholder="A" autocomplete="off"></label>
+    <button id="xb">Vie</button><span class="mu" id="xinfo">Viedyt rivit poistuvat päälistalta</span>
+  </div>
+  <div class="box">
+    <div class="row"><b>Kori</b><select id="cs" class="hide"></select><span id="mine"></span><button class="g" id="nc">Uusi kori</button><button class="g" id="av">Avatar</button>
+      <span class="sp mu">Enter = lisää valittu · Ctrl+Enter = lisää käsin · ↑↓ = valitse · → ← = määrä · Tab = määrä-kenttä · Esc = tyhjennä · Alt+L = lukitse setti · <span id="fh">F1–F4, F6–F10 = avaa kori</span></span></div>
+    <div class="row" style="margin-top:10px">
+      <input id="q" type="search" placeholder="Hae nimellä tai setti + numero (esim. XTRK 428)…" autocomplete="off" autofocus>
+      <label title="Lukitse setti: haku kohdistuu vain siihen (Alt+L)">Setti <input id="sl" maxlength="8" style="width:90px" placeholder="esim. XTRK" autocomplete="off"></label><button class="g" id="slb" title="Lukitse / avaa setin lukitus (Alt+L)">Lukitse</button>
+      <label>kpl <input id="qty" type="number" min="1" value="1" style="width:80px"></label>
+      <button class="g" id="hc">Hae Cardmarketista</button><button class="g" id="hg">Google</button><button class="g" id="mb" title="Lisää kortti, jota ei ole päälistalla (Ctrl+Enter)">Lisää käsin</button>
+      <label class="mu"><input type="checkbox" id="ex"> Näytä location ja listedAt</label>
+    </div>
+    <div class="row" id="fbox"><span class="mu">Suodata:</span>
+      <select id="f_rar"><option value="">Harvinaisuus</option></select><select id="f_cond"><option value="">Kunto</option></select><select id="f_lang"><option value="">Kieli</option></select>
+      <select id="f_foil"><option value="">Foil ja ei-foil</option><option value="f">Vain foil</option><option value="n">Ei foil</option></select>
+      <label>Hinta <input id="f_min" inputmode="decimal" placeholder="min €" style="width:70px"> – <input id="f_max" inputmode="decimal" placeholder="max €" style="width:70px"></label>
+      <input id="f_loc" placeholder="location sisältää…" style="width:160px" autocomplete="off"><button class="g" id="f_clr" style="padding:4px 10px">Tyhjennä suodattimet</button>
+      <span class="mu">Lajittele klikkaamalla sarakkeen otsikkoa.</span></div>
+    <p id="stat" class="mu" style="margin:8px 0 0"></p>
+    <p id="msg" class="mu" style="margin:4px 0 0"></p>
+  </div>
+  <div class="box wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <dialog id="dlg3"><div class="dp"><p><b>Kori on jo käytössä</b> (<span id="ak"></span>)</p>
+    <p class="mu">Voit peruuttaa. Tai kirjoita kenttään <b>Siirry</b>, jolloin avatarit lisäävät kortteja samaan koriin.</p>
+    <div class="row"><input id="aw" placeholder="Kirjoita: Siirry" autocomplete="off"><button id="ay" disabled>Vahvista</button><button class="g" id="ap">Peruuta</button></div></div></dialog>
+  <dialog id="dlg13"><div class="dp">
+    <div class="row"><b>Kaikki tuonnit</b><input id="iaf" type="search" placeholder="Suodata tiedoston, location-nimen tai tuojan mukaan…" style="min-width:260px"><span id="ias" class="mu"></span><button class="g sp" id="iax">Sulje</button></div>
+    <div id="ial" style="margin-top:8px"></div>
+  </div></dialog>
+  <dialog id="dlg14"><div class="dp" style="max-width:860px">
+    <div class="row"><b>Roskakori</b><span class="mu">Poistetut rivit säilyvät 30 päivää.</span><button class="g sp" id="trx">Sulje</button></div>
+    <div id="trl" style="margin-top:8px"></div>
+  </div></dialog>
+  <dialog id="dlg15"><div class="dp" style="max-width:900px">
+    <div class="row"><b>Pääkäyttäjä</b><button class="g sp" id="adx">Sulje</button></div>
+    <h3 class="sg">Hälytykset ja virheilmoitukset</h3>
+    <p class="mu" style="margin:0 0 6px">Hälytys tulee, kun joku muu kuin pääkäyttäjä poistaa ison tuonnin (100+ riviä), muuttaa hintaa 10-kertaiseksi tai kymmeniä kertoja lyhyessä ajassa, myy yli 100 riviä tai 1000 € kerralla tai vie yli 300 riviä. Lista merkitään luetuksi, kun avaat tämän.</p>
+    <div id="adl"></div>
+    <h3 class="sg">Käyttäjät</h3>
+    <div id="adu"></div>
+    <h3 class="sg">Resurssit (Supabasen ilmainen taso)</h3>
+    <div id="adr"><p class="mu">Haetaan…</p></div>
+    <h3 class="sg">Varmuuskopio</h3>
+    <div class="row"><button id="adb">Lataa täysi varmuuskopio (JSON)</button><span id="adbs" class="mu"></span></div>
+    <p class="mu" style="margin:6px 0 0">Täysi kopio sisältää kortit, korit, kokonaisuudet, avatarit (ilman kuvia), tuonnit, myydyt, viedyt ja koko muutoshistorian. Tallenna tiedosto turvaan esimerkiksi Google Driveen. Korttien CSV-kopion saa yläpalkin napista "Lataa varmuuskopio".</p>
+  </div></dialog>
+  <dialog id="dlg10"><div class="dp" style="max-width:520px"><p><b id="ot"></b></p>
+    <p class="mu">Salli siirtyminen kirjoittamalla kenttään <b>Siirry</b>. Jos et tunne pyytäjää tai et halua päästää häntä koriisi, paina Estä.</p>
+    <div class="row"><input id="ow" placeholder="Kirjoita: Siirry" autocomplete="off"><button id="oy" disabled>Salli</button><button class="g" id="on">Estä</button><button class="g" id="ol">Myöhemmin</button></div></div></dialog>
+  <dialog id="dlg11"><div class="dp" style="max-width:520px"><p><b id="wt"></b></p>
+    <p class="mu">Korin omistajan pitää olla sisällä ja kirjoittaa sallimiseksi <b>Siirry</b>. Pyyntö vanhenee kolmessa minuutissa.</p>
+    <div class="row"><button class="g" id="wc">Peruuta pyyntö</button></div></div></dialog>
+  <dialog id="dlg17"><div class="dp" style="max-width:900px">
+    <div class="row"><b>Hintapäivitys (esim. TCG PowerTools)</b><span class="mu">Vain pääkäyttäjä</span><button class="g sp" id="hpx">Sulje</button></div>
+    <p><b>1.</b> Lataa koko päälista tuontimuodossa. Mitään ei poisteta. <button id="hpd">Lataa päälista (CSV)</button></p>
+    <p><b>2.</b> Tuo tiedosto hinnoitteluohjelmaan, päivitä hinnat ja tallenna tulos.</p>
+    <p><b>3.</b> Valitse hinnoiteltu tiedosto: <input id="hpf" type="file" accept=".csv,text/csv"></p>
+    <p class="mu" style="font-size:.85rem">Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity, listedAt ja countryEdition. Tiedoston ylimääräiset sarakkeet, joita tuonnissa ei tallenneta (esim. erikieliset nimet), ohitetaan. Vain päälistan hinnat muuttuvat; koreissa olevien korttien hinnat, määrät ja historia säilyvät ennallaan. Ennen tallennusta näet yhteenvedon.</p>
+    <div id="hpr"></div><div id="hpo" class="row" style="margin-top:10px"></div>
+  </div></dialog>
+  <dialog id="dlg18"><div class="dp" style="max-width:1100px">
+    <div class="row"><b>Myyntiraportti</b><span class="mu">Vain pääkäyttäjä</span><button class="g sp" id="rpc">Lataa CSV</button><button class="g" id="rpx">Sulje</button></div>
+    <div class="row" style="margin-top:8px"><span class="mu">Aika:</span>
+      <button class="g" data-rq="0">Tänään</button><button class="g" data-rq="7">7 pv</button><button class="g" data-rq="30">30 pv</button><button class="g" data-rq="m">Tämä kuukausi</button><button class="g" data-rq="pm">Edellinen kuukausi</button><button class="g" data-rq="y">Tämä vuosi</button><button class="g" data-rq="all">Kaikki</button>
+      <label>Alkaen <input type="date" id="rpf"></label><label>Päättyen <input type="date" id="rpt"></label><label>Tietty päivä <input type="date" id="rpd"></label></div>
+    <div class="row" style="margin-top:8px"><span class="mu">Jako:</span>
+      <label class="ck"><input type="radio" name="rpg" value="d" checked> Päivä</label><label class="ck"><input type="radio" name="rpg" value="w"> Viikko</label><label class="ck"><input type="radio" name="rpg" value="m"> Kuukausi</label><label class="ck"><input type="radio" name="rpg" value="c"> Kori</label><label class="ck"><input type="radio" name="rpg" value="u"> Käyttäjä</label>
+      <span class="mu" style="margin-left:12px">Mitä myyty:</span>
+      <label class="ck"><input type="checkbox" id="rp_l" checked> Listalta löydetyt</label><label class="ck"><input type="checkbox" id="rp_m" checked> Käsin lisätyt</label><label class="ck"><input type="checkbox" id="rp_e" checked> Ei irtokortti</label>
+      <label>Kori <select id="rpk"><option value="">Kaikki korit</option></select></label><label>Myyjä <select id="rpu"><option value="">Kaikki käyttäjät</option></select></label></div>
+    <p id="rps" class="mu" style="margin:8px 0"></p>
+    <div class="wrap"><table><thead id="rph"></thead><tbody id="rpb"></tbody><tfoot id="rpft"></tfoot></table></div>
+  </div></dialog>
+  <dialog id="dlg16"><div class="dp" style="max-width:920px">
+    <div class="row"><b>Tilastot</b><select id="stp"><option value="1">Tänään</option><option value="7" selected>7 päivää</option><option value="30">30 päivää</option><option value="0">Kaikki</option></select><span id="stm" class="mu"></span><button class="g sp" id="stx2">Sulje</button></div>
+    <div id="stb"></div></div></dialog>
+  <dialog id="dlg12"><div class="dp" style="max-width:760px">
+    <div class="row"><b>Asetukset</b><span class="mu">Vain sinun tunnuksellesi, seuraavat mukana laitteelta toiselle.</span><span id="sts" class="mu"></span><button class="g sp" id="stx">Sulje</button></div>
+    <h3 class="sg">Ulkoasu</h3>
+    <div class="row"><label>Teema <select id="s_theme"><option value="auto">Automaattinen (laitteen mukaan)</option><option value="light">Vaalea</option><option value="dark">Tumma</option></select></label>
+    <label>Tekstin koko <select id="s_fs"><option value="S">Pieni</option><option value="M">Normaali</option><option value="L">Suuri</option><option value="XL">Erittäin suuri</option></select></label></div>
+    <div class="row" style="margin-top:8px"><label>Kortin kuva valitulle riville <select id="s_img"><option value="normal">Suuri (n. 60–100 kt)</option><option value="small">Pieni (n. 10–15 kt)</option><option value="off">Ei kuvaa</option></select></label></div>
+    <h3 class="sg">Lisäys</h3>
+    <div class="row"><label>Oletusmäärä (kpl) <input id="s_qty" type="number" min="1" max="999" style="width:80px"></label></div>
+    <h3 class="sg">Äänet</h3>
+    <div class="row"><label class="ck"><input type="checkbox" id="s_sAdd"> Lisäys koriin</label><label class="ck"><input type="checkbox" id="s_sSell"> Myynti</label><label class="ck"><input type="checkbox" id="s_sAlert"> Virheet ja siirtopyynnöt</label>
+    <label>Voimakkuus <input type="range" id="s_vol" min="5" max="100" style="padding:0"></label><button class="g" id="s_test">Kokeile</button></div>
+    <h3 class="sg">F-näppäimet</h3>
+    <div class="row"><label>F-näppäin <select id="s_fmode"><option value="open">avaa korin (Shift+F siirtää avatarin)</option><option value="move">siirtää avatarin koriin (Shift+F avaa korin)</option></select></label></div>
+    <div id="s_fk" class="row" style="margin-top:8px"></div>
+    <h3 class="sg">Näkyvät sarakkeet</h3>
+    <div id="s_cols" class="row"></div>
+    <div class="row" style="margin-top:8px"><button class="g" id="s_colreset">Palauta oletussarakkeet ja -leveydet</button><span class="mu">Sarakkeen leveyttä muutetaan vetämällä päälistan otsikon oikeaa reunaa. Tuplaklikkaus reunaan palauttaa leveyden.</span></div>
+  </div></dialog>
+  <dialog id="dlg4"><div class="dp"><b>Avatar ja nimimerkki</b><div id="pk" class="row" style="margin:10px 0"></div>
+    <div class="row" style="margin-bottom:10px"><label>Nimimerkki <input id="avn" maxlength="20" style="width:160px" placeholder="esim. Matti"></label><button class="g" id="avns">Tallenna</button><span id="avnm" class="mu"></span></div>
+    <div class="row"><label>Oma kuva <input type="file" id="avf" accept="image/*"></label>
+    <label>Korostusväri <input type="color" id="avc" value="#4cb8d6"></label><button class="g sp" id="pc">Sulje</button></div></div></dialog>
+  <dialog id="dlg6"><div class="dp"><h3 id="cht" style="margin-top:0"></h3><div id="chb"></div><div id="cho" class="row" style="margin-top:12px"></div></div></dialog>
+  <dialog id="dlg7"><div class="dp">
+    <div class="row"><b>Tiedoston tarkistus</b><button class="g sp" id="kx">Sulje</button></div>
+    <div id="kb"></div><div class="wrap"><table><thead id="kh"></thead><tbody id="kt"></tbody></table></div>
+    <div id="ko" class="row" style="margin-top:12px"></div>
+  </div></dialog>
+  <dialog id="dlg8"><div class="dp" style="max-width:560px">
+    <div class="row"><b>Lisää kortti käsin</b><button class="g sp" id="mx">Sulje</button></div>
+    <p class="mu" style="margin:6px 0">Kortti ei ole päälistalla. Rivi lisätään koriin <b id="mk"></b>. Palautettaessa se vain poistuu korista.</p>
+    <div class="row"><input id="mn" placeholder="Nimi" style="flex:1;min-width:220px"><button class="g" id="mc">Cardmarket</button><button class="g" id="mg">Google</button></div>
+    <div class="row" style="margin-top:8px"><label>Hinta € <input id="mp" inputmode="decimal" style="width:90px" placeholder="0,00"></label>
+      <label>kpl <input id="mq" type="number" min="1" value="1" style="width:80px"></label>
+      <label title="Merkitään omalle laskurilleen"><input type="checkbox" id="mei"> Ei irtokortti</label></div>
+    <div class="row" style="margin-top:8px"><input id="ms" placeholder="setCode" style="width:90px"><input id="mcn" placeholder="cn" style="width:70px">
+      <input id="mco" placeholder="condition" style="width:100px"><input id="ml" placeholder="language" style="width:100px"><input id="mf" placeholder="finishType" style="width:110px"></div>
+    <div class="row" style="margin-top:12px"><button id="my">Lisää koriin</button><span id="me" class="er"></span></div>
+  </div></dialog>
+  <dialog id="dlg5"><div class="dp">
+    <div class="row"><b>Ohjeet</b><button class="g sp" id="ox">Sulje</button></div>
+    <h3>Uuden käyttäjän luonti</h3>
+    <ol><li>Mene osoitteeseen <b>supabase.com</b> ja kirjaudu sisään.</li>
+    <li>Avaa projekti <b>Basaarin seko</b>.</li>
+    <li>Valitse vasemmalta <b>Authentication</b> (lukon kuva) ja sitten <b>Users</b>.</li>
+    <li>Paina <b>Add user → Create new user</b>.</li>
+    <li>Kirjoita sähköposti ja salasana, <b>rastita "Auto Confirm User"</b> ja paina <b>Create user</b>.</li>
+    <li>Anna tunnukset uudelle käyttäjälle. Hän kirjautuu tähän sovellukseen ja valitsee ensimmäisellä kerralla avatarin.</li></ol>
+    <h3>Unohtunut salasana</h3>
+    <p>Authentication → Users: poista käyttäjä rivin oikean reunan kolmesta pisteestä (Delete user) ja luo tunnus uudelleen yllä olevilla ohjeilla. Kortit ja korit eivät häviä.</p>
+    <h3>Asetukset</h3>
+    <p>Asetukset-napista voit valita teeman ja tekstin koon, oletusmäärän, äänet, F-näppäinten korit ja toiminnon sekä näkyvät sarakkeet. Asetukset ovat vain sinun tunnuksellasi ja seuraavat mukana laitteelta toiselle.</p>
+    <h3>Nimimerkkikori ja lukitus</h3>
+    <p>Kori, jonka nimi on sama kuin jonkun nimimerkki, on hänen korinsa. Kirjautuessa avatar siirtyy automaattisesti omaan koriin. Toisen nimimerkkikoriin voi siirtyä vain, kun omistaja on sisällä ja sallii sen kirjoittamalla <b>Siirry</b>. Korien nimet ovat uniikkeja, ja nimimerkkikorin voi poistaa vain omistaja tai pääkäyttäjä. Pääkäyttäjä voi ohittaa nämä rajoitukset. Oman nimimerkin saa kori-nimeksi seisomalla itse siinä korissa ja asettamalla saman nimimerkin.</p>
+    <h3>Roskakori</h3>
+    <p>Poistetut tuonnit ja korista poistetut käsin lisätyt rivit menevät Roskakoriin 30 päiväksi. Roskakori-napista ne voi palauttaa. Tuonnin voi poistaa ja palauttaa vain sen tehnyt käyttäjä tai pääkäyttäjä.</p>
+    <h3>Pääkäyttäjän työkalut</h3>
+    <p>Pääkäyttäjä-nappi (vain pääkäyttäjälle) näyttää hälytykset (iso tuonnin poisto, poikkeava hinta, iso myynti tai vienti) ja käyttäjien lähettämät virheilmoitukset. Siellä on myös käyttäjälista, jossa "Kirjaa ulos" -nappi kirjaa käyttäjän ulos kaikilta laitteilta (noin minuutissa), sekä täyden varmuuskopion lataus. Punaisen virhepalkin napilla "Ilmoita pääkäyttäjälle" kuka tahansa voi lähettää virheen eteenpäin.</p>
+    <h3>Rekisteröityminen</h3>
+    <p>Uudet käyttäjät luodaan vain Supabasessa (ohje ylhäällä). Supabasen kohdan Authentication → Sign In / Providers asetus "Allow new users to sign up" pitää olla pois päältä, ettei kukaan ulkopuolinen voi luoda tunnusta.</p>
+    <h3>Sovelluksen päivitys</h3>
+    <p>Korvaa <b>kortit.html</b> uudella tiedostolla (julkaisupalvelussa lataa uusi tiedosto samaan projektiin) ja päivitä selain painamalla Ctrl+F5.</p>
+    <h3>SQL-päivitys</h3>
+    <p>Supabase → <b>SQL Editor</b> (kuvake &gt;_ ) → New query → liitä skripti → Run. Varoitus "Potential issue detected" on normaali omille skripteille.</p>
+    <h3>Pikanäppäimet</h3>
+    <p>Enter = lisää valittu kortti avatarisi koriin · ↑ ↓ = valitse rivi · Tab = määrä-kenttä · Esc = tyhjennä haku · F1–F4 ja F6–F10 = avaa korit sivupalkin järjestyksessä (korin nimen vieressä näkyy sen näppäin), sama näppäin uudelleen tai Esc sulkee korin · Shift + F-näppäin = siirrä oma avatarisi sen korin viereen. Korikokonaisuus: kirjoita nimi sivupalkin ylälaitaan ja paina Luo, lisää siihen koreja "+ kori" -napilla (tai valitse kokonaisuus korin ikkunasta). Aktiivinen kori näkyy isona, muut pieninä ruutuina nimen ja summan kanssa: klikkaa ruutua tehdäksesi siitä aktiivisen, ⤢ avaa sisällön. Kokonaisuuden otsikossa on sen sisällä tehtyjen myyntien laskuri. Jos jonkin hintasarakkeen arvo on tasan 1000 tai alle 0.25, tuonti, puuttuvien tuonti ja käsin lisäys pyytävät tarkistamaan hinnoittelun, ja listoissa rivin hinnan vieressä on ⚠. Käsin lisättäessä voi rastittaa "Ei irtokortti", ja korin ikkunassa näkyy kolme laskuria: listalta löydetyt, käsin lisätyt ja ei irtokortit. Historia-nappi näyttää, kuka teki minkäkin muutoksen ja milloin (myynnit, viennit, koriin lisäykset, palautukset, tuonnit). Ctrl + Enter hakukentässä (tai "Lisää käsin" -nappi) = lisää kortti, jota ei ole päälistalla: kirjoita nimi ja hinta (hinnan voi katsoa lomakkeen Cardmarket- tai Google-napilla). Kannettavissa F-näppäimet voivat vaatia Fn-näppäimen painamista.</p>
+    <h3>Myyntiraportti (pääkäyttäjä)</h3>
+    <p>Myyntiraportti-napista näet myynnin taulukkona. Valitse aika pikanapeilla, alku- ja loppupäivällä tai tietyllä päivällä. Jaa myynti päivän, viikon, kuukauden, korin tai myyjän mukaan, tai rajaa raportti yhteen myyjään. Myyjä on tallessa 9.12.2026 jälkeen tehdyistä myynneistä ja osasta vanhempia; loput näkyvät "ei tiedossa". Rajaa, mitä myyntiä näytetään (listalta löydetyt, käsin lisätyt, ei irtokortti), ja halutessasi yksi kori nimen perusteella. Lataa CSV avaa taulukon Excelissä. Summat on laskettu korttien hinnoilla ilman korin pyöristyksiä.</p>
+    <h3>Vienti ja tuplatuonnin esto</h3>
+    <p>Lisää → Vienti: valitse peruste. Vaihtoehdot ovat nimen alkukirjain, setti (setCode) tai nykyiset hakutulokset, jolloin mukana on kaikki, mitä haku, setin lukitus ja suodattimet juuri nyt näyttävät. Ennen vientiä näet rivien, kappaleiden ja arvon määrän. Viedyt rivit poistuvat päälistalta ja latautuvat CSV-tiedostona. Tuonnissa tarkistetaan samannimiset tiedostot, rivit, jotka ovat jo päälistalla tai koreissa, sekä rivit, jotka on jo aiemmin myyty tai viety. Jos yli puolet tiedostosta on jo järjestelmässä, sovellus varoittaa, että tiedosto on todennäköisesti jo tuotu, vaikka sen nimi olisi eri.</p>
+    <h3>Resurssit (pääkäyttäjä)</h3>
+    <p>Pääkäyttäjä-ikkunan Resurssit-kohdassa näkyy tietokannan koko (tarkka, raja 500 Mt) ja kuukauden kaistan käyttö (sovelluksen oma arvio, raja 5 Gt) käyttäjittäin ja päivittäin. Palkki muuttuu punaiseksi, kun käyttöä on yli 80 %.</p>
+    <h3>Hintapäivitys (pääkäyttäjä)</h3>
+    <p>Lisää → Hintapäivitys. 1) Lataa päälista CSV:nä (mitään ei poisteta). 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
+    <h3>Kortin kuva</h3>
+    <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Koon tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
+    <h3>Määrän korjaus päälistalla</h3>
+    <p>Klikkaa päälistan quantity-saraketta, kirjoita uusi määrä ja paina Enter (Esc peruu). Muutos kirjautuu historiaan nimellä "määrä muutettu". Määrä 0 poistaa rivin päälistalta, ja se sekä yli 20 kpl:n muutos kysyvät vahvistuksen. Yli 20 kpl:n muutoksesta pääkäyttäjä saa hälytyksen.</p>
+    <h3>Määrä nuolinäppäimillä</h3>
+    <p>Hakukentässä oikea nuoli (→) nostaa lisättävää määrää ja vasen nuoli (←) laskee sitä, pienin määrä on 1. Ensimmäinen nosto näyttää ensin ilmoituksen vahinkojen estämiseksi: sulje se millä tahansa näppäimellä ja paina → uudelleen. Sen jälkeen määrä nousee suoraan, kunnes kortti on lisätty. Määrä näkyy korostettuna kpl-kentässä ja valitun rivin Lisää-napissa. Kun kirjoitat hakua, → toimii määränä vain kun kursori on tekstin lopussa, ja ← laskee määrää vain kun se on yli 1.</p>
+    <h3>Suodattimet, lajittelu ja tilastot</h3>
+    <p>Hakukentän alla voi rajata päälistaa harvinaisuuden, kunnon, kielen, foilin, hinnan ja locationin mukaan. Suodattimet säilyvät tällä koneella, kunnes painat "Tyhjennä suodattimet". Sarakkeen leveyttä voi kaventaa tai leventää vetämällä otsikon oikeaa reunaa (hiiren osoitin muuttuu nuoleksi); liian pitkä teksti katkeaa (…) ja näkyy kokonaan, kun viet hiiren solun päälle. Tuplaklikkaus reunaan palauttaa leveyden, ja leveydet tallentuvat asetuksiisi ja koskevat myös koria. Sarakkeen otsikon klikkaus lajittelee nousevaan järjestykseen, toinen klikkaus laskevaan ja kolmas palauttaa oletusjärjestyksen. Tilastot-napista näet myynnin (tänään, 7 pv, 30 pv tai kaikki), päiväkohtaisen myynnin, eniten myydyt kortit ja varaston arvon. Myynnit lasketaan korttien hinnoilla ilman korin pyöristyksiä. Harvemmin tarvittavat napit (Päivitä, Roskakori, Vienti, Lataa varmuuskopio, Asetukset, Ohjeet) ovat yläpalkin Lisää-valikossa.</p>
+    <h3>Perusasiat</h3>
+    <p>Kortit menevät sen korin sisään, jonka vieressä avatarisi on (vedä avatar toisen korin viereen). Vienti-nappi poistaa viedyt rivit päälistalta. Tuonnin voi perua heti tuonnin jälkeen napilla "Peru tämä tuonti". Virheellisen myynnin voi perua Myydyt kortit -ikkunasta napilla "Peru myynti" (yksittäinen rivi) tai "Peru koko erä" (koko korin myynti kerralla): kortit palaavat koriin ja korin myyntilaskuri pienenee. Käyttäjä voi perua vain oman myyntinsä, ja vain alle 7 päivän vanhan; pääkäyttäjä voi perua kenen tahansa myynnin.</p>
+  </div></dialog>
+  <aside id="side" class="box"><div class="row" style="margin-bottom:6px;flex-wrap:nowrap"><input id="gn" placeholder="Uusi korikokonaisuus…" maxlength="60" style="flex:1;min-width:0"><button class="g" id="gb">Luo</button></div><div id="sbody"></div></aside>
+  <dialog id="dlg"><div class="dp">
+    <div class="row"><b>Kori: <span id="dn"></span></b>
+      <span>Korin arvo: <b id="cv">0</b> € [<span id="cq">0</span>]</span><span>Myyty yhteensä: <b id="cm">0.00</b> € (tarkat: <span id="cx">0.00</span> €)</span>
+      <label>Kokonaisuus <select id="cg"></select></label><button class="g sp" id="hb">Korosta 3 kalleinta</button><button id="sc">Myyty (koko kori)</button><button class="g" id="dc">Poista kori</button><button class="g" id="dx">Sulje</button></div>
+    <div class="row" id="cc" style="margin:8px 0;gap:6px 18px"></div>
+    <div class="wrap"><table><thead id="ch"></thead><tbody id="cb"></tbody></table></div>
+  </div></dialog>
+  <dialog id="dlg9"><div class="dp">
+    <div class="row"><b>Muutoshistoria</b><input id="hf" type="search" placeholder="Hae kortti, henkilö tai kori…">
+      <select id="ha"><option value="">Kaikki toiminnot</option><option>myyty</option><option>vie</option><option>koriin</option><option>palautus</option><option>tuonti</option><option>tuonti peruttu</option><option>käsin lisätty</option><option>tuonti poistettu osittain</option><option>siirtopyyntö</option><option>siirto sallittu</option><option>siirto estetty</option><option>siirto pääkäyttäjänä</option><option>hinta muutettu</option><option>poistettu korista (käsin lisätty)</option><option>kori luotu</option><option>kori poistettu</option><option>kokonaisuus luotu</option><option>kokonaisuus nimetty uudelleen</option><option>kokonaisuus poistettu</option><option>kori siirretty kokonaisuuteen</option><option>myynti peruttu</option><option>määrä muutettu</option><option>hinnat päivitetty</option><option>tuonti palautettu</option><option>palautettu roskakorista</option><option>käyttäjä kirjattu ulos</option></select>
+      <span id="hs" class="mu"></span><button class="g sp" id="hd">Lataa CSV</button><button class="g" id="hx">Sulje</button></div>
+    <div class="wrap"><table><thead><tr><th>Aika</th><th>Henkilö</th><th>Toiminto</th><th>Kortti</th><th>Kpl</th><th>Hinta</th><th>Kori</th><th>Lisätieto</th></tr></thead><tbody id="hb2"></tbody></table></div>
+  </div></dialog>
+  <dialog id="dlg2"><div class="dp">
+    <div class="row"><b>Myydyt kortit</b><input id="sf" type="search" placeholder="Suodata nimellä…"><span id="ss" class="mu"></span>
+      <button class="g sp" id="dx2">Sulje</button></div>
+    <div class="wrap"><table><thead id="sh"></thead><tbody id="sbd"></tbody></table></div>
+  </div></dialog>
+</div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>
+// ---- ASETUKSET: valmiiksi täytetty (publishable key on tarkoitettu selaimeen) ----
+const SUPABASE_URL = "https://uyrsrxbaicwahgjgilpl.supabase.co";
+const SUPABASE_KEY = "sb_publishable_b1PV_hnq4Wb1YS5r-CWaxw_A4w_PQ4D";
+// Tuonnissa poistettavat sarakkeet ja hakutuloksissa näytettävät sarakkeet:
+const POISTA = ["nameDE", "nameES", "nameFR", "nameIT"];
+const NAYTA = ["name", "quantity", "setCode", "cn", "condition", "language", "finishType", "price"];
+const LISA = ["location", "listedAt"];   // näytetään vain, kun valintaruutu on päällä
+// ---------------------------------------------------------------------
+
+// Kaistalaskuri: lasketaan Supabasesta tulleiden vastausten koko (arvio) ja lähetetään se sykäyksen mukana palvelimelle
+const usage = {bytes: 0, reqs: 0};
+const countFetch = (...a) => fetch(...a).then(r => {
+  try {
+    usage.reqs++;
+    const len = Number(r.headers.get("content-length"));
+    if (len > 0) usage.bytes += len + 300;
+    else r.clone().blob().then(b => { usage.bytes += b.size + 300; }).catch(() => {});
+  } catch {}
+  return r;
+});
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {global: {fetch: countFetch}});
+async function flushUsage() {
+  if (!started || usage.reqs < 1) return;
+  const b = usage.bytes, n = usage.reqs; usage.bytes = 0; usage.reqs = 0;
+  const {error} = await db.rpc("report_usage", {p_bytes: Math.round(b), p_reqs: n});
+  if (error) { usage.bytes += b; usage.reqs += n; }
+}
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// ---------- käyttäjäkohtaiset asetukset ----------
+let isAdmin = false;
+const COLS_ALL = ["name", "quantity", "set", "setCode", "cn", "condition", "language", "isFoil", "isSigned", "finishType", "price", "oldPrice", "comment", "location", "rarity", "listedAt", "cardmarketId", "countryEdition"];
+const SET_DEF = {theme: "auto", fs: "M", qty: 1, sAdd: false, sSell: false, sAlert: true, vol: 50, fmode: "open", fmap: {}, cols: null, sort: null, colw: {}, img: "normal"};
+const FS = {S: "14px", M: "16px", L: "18px", XL: "20px"};
+let S = {...SET_DEF};
+try { Object.assign(S, JSON.parse(localStorage.getItem("asetukset_viimeisin") || "{}")); } catch {}
+let qtyOk = false, qwOpen = false;   // qtyOk: määrän noston huomautus kuitattu tälle lisäykselle
+const resetQty = () => { $("qty").value = S.qty; $("qty").classList.toggle("qhi", S.qty > 1); qtyOk = false; };
+function applySettings() {
+  const r = document.documentElement;
+  if (S.theme === "light" || S.theme === "dark") r.dataset.theme = S.theme; else delete r.dataset.theme;
+  r.style.fontSize = FS[S.fs] || FS.M;
+  resetQty();
+  $("fh").textContent = S.fmode === "move" ? "F1–F4, F6–F10 = siirry koriin (Shift = avaa)" : "F1–F4, F6–F10 = avaa kori (Shift = siirry)";
+}
+function cacheSettings() {
+  const j = JSON.stringify(S);
+  try { localStorage.setItem("asetukset_viimeisin", j); if (meId) localStorage.setItem("asetukset_" + meId, j); } catch {}
+}
+async function loadSettings() {
+  try { const c = JSON.parse(localStorage.getItem("asetukset_" + meId) || "null"); if (c) { S = {...SET_DEF, ...c}; applySettings(); drawHeads(); refresh(); } } catch {}
+  const {data, error} = await db.from("user_settings").select("data").eq("user_id", meId).maybeSingle();
+  if (error || !data?.data || !Object.keys(data.data).length) return;
+  S = {...SET_DEF, ...data.data}; cacheSettings(); applySettings(); drawHeads(); refresh(); renderSide();
+}
+let saveT;
+function persistSettings() {
+  cacheSettings(); $("sts").textContent = "Tallennetaan…";
+  clearTimeout(saveT);
+  saveT = setTimeout(async () => {
+    const {error} = await db.rpc("save_settings", {p_data: S});
+    $("sts").textContent = error ? "Tallennus epäonnistui: " + error.message : "Tallennettu.";
+  }, 600);
+}
+// Äänet (selaimen oma äänimerkki, ei tiedostoja)
+let AC;
+function beep(kind) {
+  if (!S["s" + kind]) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const seq = kind === "Add" ? [[880, .08]] : kind === "Sell" ? [[660, .08], [990, .14]] : [[392, .14], [294, .22]];
+    let t = AC.currentTime;
+    for (const [f, d] of seq) {
+      const o = AC.createOscillator(), g = AC.createGain();
+      o.type = "sine"; o.frequency.value = f; g.gain.value = Math.max(0, Math.min(1, S.vol / 100)) * 0.25;
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d); t += d + 0.04;
+    }
+  } catch {}
+}
+// ---- virheiden näyttö: jokainen palvelinvirhe näkyy punaisena palkkina sivun ylälaidassa ----
+let lastErr = "";
+function showErr(ctx, e) {
+  const m = typeof e === "string" ? e : [e?.message, e?.code && `[${e.code}]`, e?.details, e?.hint].filter(Boolean).join(" ");
+  lastErr = `${ctx}: ${m}`;
+  $("errt").textContent = `${lastErr}  (klikkaa sulkeaksesi)`; $("errb").disabled = false; $("errb").textContent = "Ilmoita pääkäyttäjälle";
+  $("err").classList.remove("hide"); console.error(ctx, e);
+}
+$("errt").onclick = $("errx").onclick = () => $("err").classList.add("hide");
+$("errb").onclick = async () => {
+  $("errb").disabled = true;
+  try {
+    const {error} = await _rpc("report_error", {p_msg: lastErr, p_ctx: String(navigator.userAgent || "").slice(0, 160)});
+    $("errb").textContent = error ? (String(error.message).includes("LIIKAA") ? "Ilmoituksia on jo lähetetty paljon" : "Ilmoitus ei onnistunut") : "Ilmoitettu ✓";
+  } catch { $("errb").textContent = "Ilmoitus ei onnistunut (ei verkkoyhteyttä?)"; }
+};
+window.addEventListener("error", e => showErr("Sivun virhe", e.error || e.message));
+window.addEventListener("unhandledrejection", e => showErr("Virhe", e.reason));
+const _rpc = db.rpc.bind(db);
+const QUIET_RPC = new Set(["is_admin", "heartbeat", "heartbeat2", "import_overview", "report_usage"]);   // taustatoiminnot: verkkokatko ei saa nostaa punaista palkkia
+db.rpc = async (fn, args) => {
+  if (QUIET_RPC.has(fn) && args?.p_quiet !== false) {
+    try { return await _rpc(fn, args); } catch (e) { return {data: null, error: e}; }
+  }
+  let tm; const long = fn === "import_cards" || fn === "cards_delta" || fn === "delete_import" || fn === "restore_import";
+  const wait = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error(`Ei vastausta ${long ? 120 : 20} sekunnissa, tarkista verkkoyhteys`)), long ? 120000 : 20000); });
+  let r;
+  try { r = await Promise.race([_rpc(fn, args), wait]); } catch (e) { showErr(`Toiminto ${fn}`, e); throw e; } finally { clearTimeout(tm); }
+  if (r.error && !/KORI_KAYTOSSA|AVATAR_VARATTU|EI_OMA_KORI|KORI_EI_TYHJA|KORI_LUKITTU|OMISTAJA_POISSA|EI_OMISTAJA|NIMI_VARATTU|NIMIMERKKI_KAYTOSSA|PYYNTO_VANHENTUNUT|VAHVISTUS_PUUTTUU|EI_OIKEUTTA|KORI_PUUTTUU|LIIKAA_ILMOITUKSIA|ITSE|MYYNTI_LIIAN_VANHA/.test(r.error.message)) showErr(`Toiminto ${fn}`, r.error);
+  return r;
+};
+
+let cards = [], pending = null, lastFile = null, started = false, timer;
+
+// ---------- kirjautuminen ----------
+$("in").onclick = async () => {
+  $("lerr").textContent = "";
+  const {error} = await db.auth.signInWithPassword({email: $("em").value.trim(), password: $("pw").value});
+  if (error) $("lerr").textContent = "Kirjautuminen epäonnistui: " + error.message;
+};
+$("pw").onkeydown = e => { if (e.key === "Enter") $("in").click(); };
+$("out").onclick = async () => { sessionStorage.removeItem("kotiin"); await IDB.set("cards", null); db.auth.signOut(); };
+// Tärkeää: kutsut Supabaseen on siirrettävä pois tästä takaisinkutsusta (setTimeout), muuten ne jäävät jumiin (lukitus).
+db.auth.onAuthStateChange((_e, s) => { setTimeout(() => { s ? start(s.user) : showLogin(); }, 0); });
+function showLogin() { clearInterval(beatT); beatT0 = null; $("app").classList.add("hide"); $("login").classList.remove("hide"); started = false; }
+
+async function start(user) {
+  $("login").classList.add("hide"); $("app").classList.remove("hide");
+  meId = user.id;
+  // Pääkäyttäjyys kysytään palvelimelta (osoite ei näy koodissa). Palvelin tarkistaa oikeudet joka tapauksessa itse.
+  try { const {data} = await db.rpc("is_admin"); isAdmin = data === true; } catch { isAdmin = false; }
+  $("who").textContent = user.email + (isAdmin ? " (pääkäyttäjä)" : "");
+  $("ad").classList.toggle("hide", !isAdmin); $("hp").classList.toggle("hide", !isAdmin); $("rp").classList.toggle("hide", !isAdmin);
+  if (started) return; started = true;
+  loadSettings();
+  await init();
+  $("q").focus();
+  if (isAdmin) adminStartup();
+}
+$("ref").onclick = e => loadCards(e.shiftKey);   // Shift+Päivitä = täysi uudelleenlataus
+
+// ---------- tila ----------
+let carts = [], cartId = localStorage.getItem("kori"), sel = 0, hits = [], hl = new Set(), timer2;
+const num = v => Number(v) || 0;
+// Hintatarkistus: hinta tasan 1000 tai alle 0.25 -> pyydetään tarkistamaan, onko hinnoittelu varmasti pyöristetty oikein
+function priceNum(v) {
+  v = String(v ?? "").trim(); if (v === "") return null;
+  if (v.includes(",") && v.includes(".")) v = v.replace(/\./g, "").replace(",", ".");
+  else v = v.replace(",", ".");
+  const n = Number(v); return isFinite(n) ? n : null;
+}
+function priceIssue(v) { const n = priceNum(v); return n === null ? "" : n === 1000 ? "tasan 1000" : n < 0.25 ? "alle 0.25" : ""; }
+// Palauttaa rivit, joiden price-sarake on tarkistettava: [{i, items: ["price 1000 (tasan 1000)", ...]}]
+function priceFlags(rows, cols) {
+  const pc = cols.filter(c => c === "price"), out = [];   // vain sarake "price" (oldPrice jätetään huomiotta)
+  rows.forEach((r, i) => {
+    const items = pc.map(c => [c, priceIssue(r[c]), r[c]]).filter(x => x[1]).map(([c, why, v]) => `${c} ${v} (${why})`);
+    if (items.length) out.push({i, items});
+  });
+  return out;
+}
+const priceCell = (c, k) => k === "price" && priceIssue(c.price) ? ` <span class="er" title="Tarkista hinta: ${priceIssue(c.price)}">⚠</span>` : "";
+const isMain = c => !c.cart_id && c.quantity > 0;
+const prep = c => ({...c, n: (c.name || "").toLowerCase()});
+const say = (t, err) => { $("msg").className = err ? "er" : "mu"; $("msg").textContent = t; if (err) beep("Alert"); };
+const cartName = () => carts.find(c => c.id === cartId)?.name || "";
+const val = (c, k) => k === "name" || k === "quantity" || k === "price" ? c[k] : c.data?.[k];
+const numCol = k => k === "quantity" || k === "price" ? ' class="n"' : "";
+let extra = localStorage.getItem("lisa") === "1";
+const cols = () => { const c = Array.isArray(S.cols) ? COLS_ALL.filter(k => S.cols.includes(k)) : []; return c.length ? c : (extra ? [...NAYTA, ...LISA] : NAYTA); };
+const heads = () => '<tr>' + cols().map(c => `<th>${esc(c)}</th>`).join("");
+const drawHeads = () => {
+  const so = S.sort?.k ? S.sort : null;
+  $("th").innerHTML = '<tr>' + cols().map(c => `<th class="so${so?.k === c ? " on" : ""}" data-k="${esc(c)}" title="Lajittele klikkaamalla · leveyttä muutetaan vetämällä reunasta, tuplaklikkaus palauttaa">${esc(c)}${so?.k === c ? (so.d === -1 ? " ▼" : " ▲") : ""}<span class="rz" data-rz="${esc(c)}"></span></th>`).join("") + "<th></th></tr>";
+  $("ch").innerHTML = heads() + "<th></th></tr>";
+  colCss();
+};
+// Sarakeleveydet: tallennetaan asetuksiin, sama leveys päälistassa ja korissa. Liian pitkä teksti katkaistaan (…), koko teksti näkyy vietäessä hiiri solun päälle.
+function colCss() {
+  const w = S.colw || {}, css = [];
+  cols().forEach((k, i) => { const px = w[k]; if (!px) return; const n = i + 1;
+    css.push(`#th th:nth-child(${n}),#tb td:nth-child(${n}),#ch th:nth-child(${n}),#cb td:nth-child(${n}){width:${px}px;min-width:${px}px;max-width:${px}px;overflow:hidden;text-overflow:ellipsis}`); });
+  $("cwst").textContent = css.join("\n");
+}
+let rzJust = 0;
+$("th").onpointerdown = e => {
+  const h = e.target.closest?.("[data-rz]"); if (!h) return;
+  e.preventDefault(); e.stopPropagation();
+  const k = h.dataset.rz, th = h.parentElement, x0 = e.clientX, w0 = th.getBoundingClientRect().width;
+  h.classList.add("on"); document.body.classList.add("rzing");
+  const mv = ev => { S.colw = {...(S.colw || {}), [k]: Math.max(30, Math.round(w0 + ev.clientX - x0))}; colCss(); };
+  const up = () => { window.removeEventListener("pointermove", mv); window.removeEventListener("pointerup", up);
+    h.classList.remove("on"); document.body.classList.remove("rzing"); rzJust = Date.now(); persistSettings(); drawHits(); };
+  window.addEventListener("pointermove", mv); window.addEventListener("pointerup", up);
+};
+$("th").ondblclick = e => {
+  const h = e.target.closest?.("[data-rz]"); if (!h) return;
+  const w = {...(S.colw || {})}; delete w[h.dataset.rz]; S.colw = w; rzJust = Date.now(); colCss(); persistSettings(); drawHits();
+};
+
+$("th").onclick = e => {
+  if (e.target.closest?.("[data-rz]") || Date.now() - rzJust < 400) return;   // reunan veto ei lajittele
+  const th = e.target.closest("th[data-k]"); if (!th) return;
+  const k = th.dataset.k, o = S.sort;
+  S.sort = o?.k !== k ? {k, d: 1} : o.d === 1 ? {k, d: -1} : null;
+  persistSettings(); drawHeads(); sel = 0; search(); $("q").focus();
+};
+drawHeads(); $("ex").checked = extra;
+$("ex").onchange = () => { extra = $("ex").checked; localStorage.setItem("lisa", extra ? "1" : "0"); drawHeads(); refresh(); };
+
+const SEL = "id,name,quantity,price,data,cart_id,origin_id,import_id";
+const ownImports = new Set(), importIds = new Set();
+const byName = (a, b) => a.n < b.n ? -1 : a.n > b.n ? 1 : a.id - b.id;
+// Haetaan vain yhden tuonnin rivit koko listan uudelleenlatauksen sijaan
+async function loadImport(id) {
+  for (let from = 0; ; from += 1000) {
+    const {data, error} = await db.from("cards").select(SEL).eq("import_id", id).order("id").range(from, from + 999);
+    if (error) return say(error.message, 1);
+    data.forEach(upsert);
+    if (data.length < 1000) break;
+  }
+  cards.sort(byName); refresh();
+}
+async function syncImports() { const ids = [...importIds]; importIds.clear(); for (const i of ids) await loadImport(i); }
+
+// ---- selaimen välimuisti (IndexedDB): lista näkyy heti, palvelimelta haetaan vain muutokset ----
+const IDB = {
+  db: null,
+  open() { return this.db || (this.db = new Promise((res, rej) => { const r = indexedDB.open("kortit", 1); r.onupgradeneeded = () => r.result.createObjectStore("kv"); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); })); },
+  async get(k) { try { const d = await this.open(); return await new Promise((res, rej) => { const q = d.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); } catch { return undefined; } },
+  async set(k, v) { try { const d = await this.open(); await new Promise((res, rej) => { const t = d.transaction("kv", "readwrite"); t.objectStore("kv").put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); } catch {} }
+};
+const idx = new Map();   // id -> rivi, nopea haku ilman koko listan läpikäyntiä
+const reindex = () => { idx.clear(); for (const c of cards) idx.set(c.id, c); };
+const dropWhere = f => { cards = cards.filter(c => !f(c)); reindex(); };
+let since = null;
+
+async function init() {
+  const c = await IDB.get("cards");
+  if (c && c.v === 1 && c.rows?.length) {
+    cards = c.rows.map(prep).sort(byName); reindex(); since = c.since; refresh();
+    $("stat").textContent = "Päivitetään muutokset… " + $("stat").textContent;
+  }
+  await Promise.all([loadCards(), loadCarts(), loadAvatars(), loadGroups()]);
+  goHome(); startBeat(); loadImpView(); drawLock(); search();
+  let first = true;
+  db.channel("rt")
+    .on("postgres_changes", {event: "*", schema: "public", table: "imports"}, p => {
+      impViewLater();
+      if (p.eventType === "DELETE") { if (!ownImports.has(p.old.id)) { clearTimeout(timer); timer = setTimeout(loadCards, 1500); } return; }
+      if (ownImports.has(p.new.id)) return;
+      if (p.eventType === "UPDATE" && p.new.removed_at) { clearTimeout(timer); timer = setTimeout(loadCards, 2500); return; }   // tuonnin rivejä poistettu: haetaan lista uudelleen
+      importIds.add(p.new.id); clearTimeout(timer); timer = setTimeout(syncImports, 2000);
+    })
+    .on("postgres_changes", {event: "*", schema: "public", table: "avatars"}, loadAvatars)
+    .on("postgres_changes", {event: "*", schema: "public", table: "carts"}, loadCarts)
+    .on("postgres_changes", {event: "*", schema: "public", table: "cart_groups"}, loadGroups)
+    .on("postgres_changes", {event: "*", schema: "public", table: "cards"}, applyEvt)
+    .on("postgres_changes", {event: "*", schema: "public", table: "move_requests"}, onMoveReq)
+    .subscribe(st => { if (st === "SUBSCRIBED") { if (first) first = false; else { loadCards(); loadCarts(); loadAvatars(); loadGroups(); } } });   // yhteyden palautuessa haetaan vain ne muutokset, jotka jäivät välistä
+  // Kun välilehti tulee takaisin esiin pitkän tauon jälkeen, haetaan muutokset
+  let hiddenAt = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt && Date.now() - hiddenAt > 60000) { loadCards(); loadCarts(); loadAvatars(); loadGroups(); }
+  });
+}
+
+// ---------- lataus ----------
+// Haetaan vain viimeisen synkronoinnin jälkeen muuttuneet rivit (+ id-lista poistojen havaitsemiseen).
+// full = true hakee kaiken uudelleen. Kutsut ajetaan jonossa, jotta ne eivät mene päällekkäin.
+let syncP = Promise.resolve();
+function loadCards(full) { syncP = syncP.then(() => syncCards(full === true)).catch(e => showErr("Päivitys", e)); return syncP; }
+// Täysi lataus sivutettuna (1000 riviä/pyyntö, rinnakkain): kestää hitaankin palvelimen eikä osu aikarajaan.
+// Palvelimen aika otetaan ENNEN latausta, jotta latauksen aikana tulleet muutokset eivät jää välistä.
+async function fullLoad() {
+  const head = await db.rpc("cards_delta", {p_since: "2100-01-01T00:00:00Z"});   // kevyt: vain aika + id-lista, ei rivejä
+  if (head.error) return {error: head.error};
+  const count = head.data.ids.length, jobs = [];
+  for (let i = 0; i < Math.ceil(count / 1000); i++)
+    jobs.push(db.from("cards").select(SEL).order("id").range(i * 1000, i * 1000 + 999));
+  const res = await Promise.all(jobs), all = [];
+  for (const r of res) { if (r.error) return {error: r.error}; all.push(...r.data); }
+  return {now: head.data.now, rows: all};
+}
+async function syncCards(full) {
+  if (full) since = null;
+  const t0 = performance.now(); let delta = !!since, data = null;
+  if (delta) {
+    const r = await db.rpc("cards_delta", {p_since: since});
+    if (r.error) { console.warn("muutoshaku epäonnistui, haetaan kaikki", r.error); delta = false; since = null; } else data = r.data;
+  }
+  if (!delta) {
+    $("stat").textContent = "Ladataan…";
+    const r = await fullLoad();
+    if (r.error) { $("stat").innerHTML = `<span class="er">Virhe: ${esc(r.error.message)}</span>`; return showErr("Lataus", r.error); }
+    data = r; cards = data.rows.map(prep).sort(byName); reindex();
+  } else {
+    const keep = new Set(data.ids);
+    data.rows.forEach(upsert);
+    if (cards.some(c => !keep.has(c.id))) dropWhere(c => !keep.has(c.id));
+    if (data.rows.length) cards.sort(byName);
+  }
+  since = new Date(Date.parse(data.now) - 60000).toISOString();   // minuutin päällekkäisyys varmuuden vuoksi
+  refresh();
+  console.log(`cards sync (${delta ? "muutokset" : "kaikki"}): ${data.rows.length} riviä, ${Math.round(performance.now() - t0)} ms`);
+  IDB.set("cards", {v: 1, since, rows: cards.map(({n, ...r}) => r)});
+}
+async function loadCarts() {
+  const {data, error} = await db.from("carts").select("*").order("created_at");
+  if (error) return say(error.message, 1);
+  carts = data;
+  if (!carts.find(c => c.id === cartId)) cartId = carts[0]?.id || null;
+  $("cs").innerHTML = carts.map(c => `<option value="${c.id}"${c.id === cartId ? " selected" : ""}>${esc(c.name)}</option>`).join("");
+  renderCart();
+}
+function upsert(r) {
+  const c = prep(r), o = idx.get(r.id);
+  if (o) Object.assign(o, c); else { cards.push(c); idx.set(c.id, c); }
+}
+function applyEvt(p) {
+  if (p.eventType === "DELETE") dropWhere(c => c.id === p.old.id);
+  else if (p.eventType === "INSERT" && !p.new.cart_id) return;
+  else upsert(p.new);
+  clearTimeout(timer2); timer2 = setTimeout(refresh, 50);
+}
+function refresh() { search(); renderCart(); }
+
+// ---------- kori ----------
+$("cs").onchange = () => { cartId = $("cs").value; localStorage.setItem("kori", cartId); hl = new Set(); renderCart(); };
+$("nc").onclick = async () => {
+  const n = prompt("Korin nimi:");
+  if (!n || !n.trim()) return;
+  const nimi = n.trim().slice(0, 60), vanha = carts.find(c => c.name.trim().toLowerCase() === nimi.toLowerCase());
+  if (vanha) { cartId = vanha.id; $("cs").value = cartId; renderCart(); return say(`Kori "${vanha.name}" on jo olemassa, valittiin se.`, 1); }
+  const {data, error} = await db.rpc("create_cart", {p_name: nimi});
+  if (error) return say(error.message.includes("KORI_OLEMASSA") ? "Samanniminen kori on jo olemassa." : errText(error), 1);
+  cartId = data; localStorage.setItem("kori", cartId); hl = new Set(); await loadCarts();
+};
+
+// ---------- haku (vain name, selaimen muistissa) ----------
+// Haku: nimi, tai setin lyhenne + keräilynumero ("xtrk 428" / "428 xtrk"). Setin voi lukita, jolloin haku kohdistuu vain siihen.
+const normCn = x => String(x ?? "").trim().toLowerCase().replace(/^0+(?=\d)/, "");
+const isCnTok = x => /^[a-z★*]{0,3}\d+[a-z★*]{0,2}$/i.test(x);
+let setLock = ""; try { setLock = sessionStorage.getItem("setlukko") || ""; } catch {}
+let setsMemo = {n: -1, set: new Set()};
+function knownSets() {
+  if (setsMemo.n !== cards.length) { const st = new Set(); for (const c of cards) { const v = c.data?.setCode; if (v) st.add(String(v).toLowerCase()); } setsMemo = {n: cards.length, set: st}; }
+  return setsMemo.set;
+}
+// Tulkitsee hakukentän: {set, cn, name, fromTyped}
+function parseQuery(raw) {
+  let toks = String(raw || "").toLowerCase().trim().split(/\s+/).filter(Boolean), set = setLock, fromTyped = false;
+  if (!set && toks.length >= 2) {
+    const ks = knownSets();
+    if (ks.has(toks[0])) { set = toks.shift(); fromTyped = true; }
+    else if (toks.length === 2 && ks.has(toks[1]) && isCnTok(toks[0])) { set = toks.pop(); fromTyped = true; }
+  }
+  let cn = null;
+  if (set && toks.length && isCnTok(toks[toks.length - 1])) cn = toks.pop();
+  return {set, cn, name: toks.join(" "), fromTyped};
+}
+function runSearch(raw) {
+  const t = String(raw || "").toLowerCase().trim(), q = parseQuery(raw);
+  if (!q.set) return {rows: cards.filter(c => isMain(c) && (!t || c.n.includes(t))), t, q};
+  const cn = q.cn === null ? null : normCn(q.cn);
+  const rows = cards.filter(c => isMain(c) && String(c.data?.setCode ?? "").toLowerCase() === q.set && (cn === null || normCn(c.data?.cn) === cn) && (!q.name || c.n.includes(q.name)));
+  if (!rows.length && q.fromTyped) return {rows: cards.filter(c => isMain(c) && (!t || c.n.includes(t))), t, q: {...q, set: ""}};   // ei osumaa: tavallinen nimihaku
+  return {rows, t: q.name, q};
+}
+function drawLock() {
+  const on = !!setLock;
+  $("sl").value = setLock.toUpperCase(); $("sl").readOnly = on; $("slb").textContent = on ? "Avaa lukitus" : "Lukitse";
+  $("sl").style.borderColor = on ? "var(--ac)" : ""; $("sl").style.fontWeight = on ? "700" : "";
+  $("q").placeholder = on ? `Haku setistä ${setLock.toUpperCase()}: nimi tai keräilynumero…` : "Hae nimellä tai setti + numero (esim. XTRK 428)…";
+}
+function toggleLock() {
+  if (setLock) { setLock = ""; try { sessionStorage.removeItem("setlukko"); } catch {} drawLock(); sel = 0; search(); return; }
+  let code = $("sl").value.trim().toLowerCase();
+  if (!code) { const first = $("q").value.trim().toLowerCase().split(/\s+/)[0]; if (first && knownSets().has(first)) { code = first; $("q").value = $("q").value.trim().slice(first.length).trim(); } }
+  if (!code && hits[sel]) code = String(hits[sel].data?.setCode || "").toLowerCase();
+  if (!code) return say("Kirjoita setin lyhenne (esim. XTRK) tai valitse ensin kortti, jonka setin haluat lukita.", 1);
+  if (!knownSets().has(code)) return say(`Settiä "${code.toUpperCase()}" ei löydy päälistalta.`, 1);
+  setLock = code; try { sessionStorage.setItem("setlukko", code); } catch {}
+  drawLock(); sel = 0; search(); say(`Setti ${code.toUpperCase()} lukittu: haku kohdistuu vain siihen. Alt+L avaa lukituksen.`); $("q").focus();
+}
+// ---------- suodattimet ja lajittelu ----------
+const F_DEF = {rar: "", cond: "", lang: "", foil: "", min: "", max: "", loc: ""};
+let FL = {...F_DEF};
+try { Object.assign(FL, JSON.parse(localStorage.getItem("suodattimet") || "{}")); } catch {}
+const F_IDS = {rar: "f_rar", cond: "f_cond", lang: "f_lang", foil: "f_foil", min: "f_min", max: "f_max", loc: "f_loc"};
+const F_SRC = {rar: "rarity", cond: "condition", lang: "language"};
+let fOptsN = -1;
+function fillFilters() {
+  const main = cards.filter(isMain); if (main.length === fOptsN) return; fOptsN = main.length;
+  const ORD = {condition: ["MT", "NM", "EX", "GD", "LP", "PL", "PO"]};
+  for (const [f, k] of Object.entries(F_SRC)) {
+    const vals = [...new Set(main.map(c => c.data?.[k]).filter(v => v != null && v !== ""))].map(String);
+    const o = ORD[k]; vals.sort((a, b) => o ? ((o.indexOf(a) + 1 || 99) - (o.indexOf(b) + 1 || 99)) || a.localeCompare(b) : a.localeCompare(b, "fi"));
+    if (FL[f] && !vals.includes(FL[f])) vals.unshift(FL[f]);
+    const first = $(F_IDS[f]).innerHTML.match(/^<option value="">[^<]*<\/option>/)?.[0] || '<option value=""></option>';
+    $(F_IDS[f]).innerHTML = first + vals.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+  }
+  drawFilters();
+}
+function drawFilters() { for (const [f, id] of Object.entries(F_IDS)) { $(id).value = FL[f]; $(id).classList.toggle("on", !!FL[f]); } }
+const pnum = v => { const n = parseFloat(String(v).replace(",", ".")); return Number.isFinite(n) ? n : null; };
+const fCount = () => Object.keys(F_DEF).filter(k => String(FL[k]).trim()).length;
+const isFoilCard = c => c.data?.finishType === "Foil" || String(c.data?.isFoil) === "true";
+function filterFn() {
+  if (!fCount()) return null;
+  const mn = pnum(FL.min), mx = pnum(FL.max), loc = String(FL.loc).trim().toLowerCase();
+  return c => {
+    const d = c.data || {};
+    if (FL.rar && String(d.rarity ?? "") !== FL.rar) return false;
+    if (FL.cond && String(d.condition ?? "") !== FL.cond) return false;
+    if (FL.lang && String(d.language ?? "") !== FL.lang) return false;
+    if (FL.foil === "f" && !isFoilCard(c)) return false;
+    if (FL.foil === "n" && isFoilCard(c)) return false;
+    const p = num(c.price);
+    if (mn !== null && p < mn) return false;
+    if (mx !== null && p > mx) return false;
+    if (loc && !String(d.location ?? "").toLowerCase().includes(loc)) return false;
+    return true;
+  };
+}
+function onFilter() {
+  for (const [f, id] of Object.entries(F_IDS)) FL[f] = $(id).value;
+  try { localStorage.setItem("suodattimet", JSON.stringify(FL)); } catch {}
+  drawFilters(); sel = 0; search();
+}
+for (const id of Object.values(F_IDS)) { $(id).onchange = onFilter; $(id).oninput = () => { clearTimeout(fT); fT = setTimeout(onFilter, 250); }; $(id).onkeydown = e => { if (e.key === "Enter" || e.key === "Escape") { e.preventDefault(); onFilter(); $("q").focus(); } }; }
+var fT;
+$("f_clr").onclick = () => { FL = {...F_DEF}; try { localStorage.removeItem("suodattimet"); } catch {} drawFilters(); sel = 0; search(); $("q").focus(); };
+const coll = new Intl.Collator("fi", {numeric: true, sensitivity: "base"});
+const NUMK = new Set(["quantity", "price", "oldPrice", "cardmarketId"]);
+const dateKey = v => String(v).replace(/^(\d{1,2})-(\d{1,2})-(\d{4})/, (m, d, mo, y) => `${y}-${mo.padStart(2, "0")}-${d.padStart(2, "0")}`);
+function sortRows(a) {
+  const so = S.sort; if (!so?.k || !cols().includes(so.k)) return false;
+  const k = so.k, d = so.d === -1 ? -1 : 1, isNum = NUMK.has(k), isDate = k === "listedAt";
+  const key = c => { const v = val(c, k); if (v == null || v === "") return null; return isNum ? num(v) : isDate ? dateKey(v) : String(v); };
+  const m = new Map(a.map(c => [c, key(c)]));
+  a.sort((x, y) => {
+    const vx = m.get(x), vy = m.get(y);
+    if (vx === null || vy === null) return (vx === null) - (vy === null) || x.id - y.id;   // tyhjät aina loppuun
+    const r = isNum ? vx - vy : coll.compare(vx, vy);
+    return r * d || x.id - y.id;
+  });
+  return true;
+}
+let lastQ = null;
+function search() {
+  fillFilters();
+  const r = runSearch($("q").value), ff = filterFn(); hits = ff ? r.rows.filter(ff) : r.rows;
+  const t = r.t;
+  if (!sortRows(hits) && t) hits.sort((a, b) => b.n.startsWith(t) - a.n.startsWith(t));
+  lastQ = r.q;
+  const main = cards.filter(isMain);
+  const arvo = main.reduce((s, c) => s + c.quantity * num(c.price), 0), fc = fCount();
+  $("stat").textContent = `${setLock ? `🔒 Setti ${setLock.toUpperCase()}: ` : r.q.set ? `Setti ${r.q.set.toUpperCase()}: ` : ""}${hits.length} osumaa${hits.length > 200 ? " (näytetään 200)" : ""}` +
+    `${fc ? ` (${fc} suodatinta päällä)` : ""}. Päälista: ${main.length} riviä, ` +
+    `${main.reduce((s, c) => s + c.quantity, 0)} kpl, arvo ${arvo.toFixed(2)} €`;
+  drawHits();
+}
+// Piirtää osumalistan uudelleen ilman uutta hakua (nuolinäppäimet ja määrän muutos)
+function drawHits() {
+  sel = Math.max(0, Math.min(sel, Math.min(hits.length, 200) - 1));
+  const q = curQty();
+  $("tb").innerHTML = hits.slice(0, 200).map((c, i) =>
+    `<tr data-i="${i}" class="${i === sel ? "sel" : ""}">` + cols().map(k => `<td${numCol(k)}${S.colw?.[k] ? ` title="${esc(val(c, k))}"` : ""}>${k === "quantity" ? `<span class="pe" data-qe="${c.id}" title="Klikkaa muuttaaksesi määrää">${esc(val(c, k))}</span>` : esc(val(c, k))}${priceCell(c, k)}</td>`).join("") +
+    `<td><button class="g" data-add="${c.id}">Lisää${i === sel && q > 1 ? ` ×${q}` : ""}</button></td></tr>`).join("");
+  const s = $("tb").querySelector("tr.sel"); if (s) s.scrollIntoView({block: "nearest"});
+  previewSoon();
+}
+// ---------- kortin kuva valitulle riville (Scryfall) ----------
+// Kuvan osoite haetaan Scryfallista kerran per kortti ja tallennetaan selaimeen; itse kuva tulee selaimen välimuistista.
+// Kuvaa ei haeta, jos valinta liikkuu nopeasti: vasta kun valinta on pysynyt samalla rivillä 350 ms.
+let imgT, imgFor = null, imgMiss = new Set(), imgCache = {};
+try { imgCache = JSON.parse(localStorage.getItem("korttikuvat") || "{}"); } catch {}
+const imgKey = c => { const id = String(c.data?.cardmarketId || "").trim(); if (/^\d+$/.test(id)) return "cm" + id;
+  const st = String(c.data?.setCode || "").trim().toLowerCase(), cn = String(c.data?.cn || "").trim().toLowerCase();
+  return st && cn ? `s${st}/${cn}` : null; };
+function hidePreview() { clearTimeout(imgT); imgFor = null; $("cimg").classList.add("hide"); }
+function previewSoon() {
+  clearTimeout(imgT);
+  const c = hits[sel];
+  if (!c || S.img === "off") return hidePreview();
+  const k = imgKey(c); if (!k || imgMiss.has(k)) return hidePreview();
+  if (imgFor !== k) $("cimg").classList.add("hide");
+  imgT = setTimeout(() => showPreview(c, k), 350);
+}
+async function cardImgUrl(k, ver) {
+  const hit = imgCache[k]; if (hit) return hit.replace("/normal/", `/${ver}/`).replace("/small/", `/${ver}/`);
+  const url = k.startsWith("cm") ? `https://api.scryfall.com/cards/cardmarket/${k.slice(2)}` : `https://api.scryfall.com/cards/${k.slice(1).split("/").map(encodeURIComponent).join("/")}`;
+  const r = await fetch(url, {headers: {Accept: "application/json"}});
+  if (!r.ok) { imgMiss.add(k); return null; }
+  const j = await r.json(), u = j.image_uris?.normal || j.card_faces?.[0]?.image_uris?.normal;
+  if (!u) { imgMiss.add(k); return null; }
+  imgCache[k] = u;
+  const keys = Object.keys(imgCache); if (keys.length > 5000) for (const x of keys.slice(0, 1000)) delete imgCache[x];
+  try { localStorage.setItem("korttikuvat", JSON.stringify(imgCache)); } catch {}
+  return u.replace("/normal/", `/${ver}/`);
+}
+async function showPreview(c, k) {
+  imgFor = k;
+  let u; try { u = await cardImgUrl(k, S.img === "small" ? "small" : "normal"); } catch { u = null; }
+  if (imgFor !== k || hits[sel] !== c) return;
+  if (!u) return hidePreview();
+  const im = $("cimgi"), w = S.img === "small" ? 146 : 244;
+  im.width = w; im.height = Math.round(w * 680 / 488);
+  im.onload = () => { if (imgFor !== k) return; placePreview(); $("cimg").classList.remove("hide"); };
+  im.onerror = () => { imgMiss.add(k); hidePreview(); };
+  im.alt = c.name || ""; im.src = u;
+  if (im.complete && im.naturalWidth) im.onload();
+}
+function placePreview() {
+  const tr = $("tb").querySelector("tr.sel"), h = $("cimgi").height + 24;
+  let top = tr ? tr.getBoundingClientRect().top - 20 : 80;
+  top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+  $("cimg").style.top = top + "px";
+}
+window.addEventListener("scroll", () => { if (!$("cimg").classList.contains("hide")) placePreview(); }, {passive: true});
+const curQty = () => Math.max(1, parseInt($("qty").value) || 1);
+function setQty(v) { $("qty").value = v; $("qty").classList.toggle("qhi", v > 1); drawHits(); }
+function stepQty(d) {
+  const q = curQty();
+  if (d < 0) return setQty(Math.max(1, q - 1));
+  const max = hits[sel]?.quantity;
+  if (max != null && q >= max) return say(`Saldo ei riitä: valitulla rivillä on ${max} kpl.`, 1);
+  if (!qtyOk) {
+    qtyOk = true; qwOpen = true;
+    $("qwt").textContent = `Olet nostamassa lisättävää määrää (nyt ${q} kpl). Paina oikeaa nuolta uudelleen, niin määrä nousee ${q + 1} kpl:een.`;
+    $("qwarn").classList.remove("hide"); return;
+  }
+  setQty(q + 1);
+}
+const closeQw = () => { qwOpen = false; $("qwarn").classList.add("hide"); $("q").focus(); };
+document.addEventListener("keydown", e => { if (!qwOpen) return; e.preventDefault(); e.stopImmediatePropagation(); closeQw(); }, true);
+$("qwarn").onclick = closeQw;
+$("qty").oninput = () => $("qty").classList.toggle("qhi", curQty() > 1);
+const caretEnd = el => el.selectionStart === el.value.length && el.selectionEnd === el.value.length;
+$("q").oninput = () => { sel = 0; search(); };
+$("q").onkeydown = e => {
+  const n = Math.min(hits.length, 200);
+  const plain = !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey;
+  if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(sel + 1, n - 1); drawHits(); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(sel - 1, 0); drawHits(); }
+  else if (e.key === "ArrowRight" && plain && caretEnd(e.target)) { e.preventDefault(); stepQty(1); }
+  else if (e.key === "ArrowLeft" && plain && curQty() > 1) { e.preventDefault(); stepQty(-1); }
+  else if ((e.key === "l" || e.key === "L") && e.altKey) { e.preventDefault(); toggleLock(); }
+  else if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); openManual(); }
+  else if (e.key === "Enter") { e.preventDefault(); if (hits[sel]) add(hits[sel].id); }
+  else if (e.key === "Escape") { $("q").value = ""; sel = 0; search(); }
+};
+$("qty").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("q").focus(); } };
+$("slb").onclick = toggleLock;
+$("sl").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); toggleLock(); } };
+$("tb").onclick = e => {
+  const qe = e.target.closest("[data-qe]"); if (qe) return editQty(qe);
+  const b = e.target.closest("[data-add]");
+  if (b) return add(Number(b.dataset.add));
+  const tr = e.target.closest("tr"); if (tr) { sel = Number(tr.dataset.i); drawHits(); }
+};
+
+// ---------- päälistan määrän muutos ----------
+function editQty(sp) {
+  const id = Number(sp.dataset.qe), r = idx.get(id); if (!r || sp.querySelector("input")) return;
+  const inp = document.createElement("input");
+  inp.value = String(r.quantity); inp.inputMode = "numeric"; inp.style.width = "4.5em"; inp.className = "n";
+  sp.textContent = ""; sp.appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  inp.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); done = true; saveQty(id, inp.value, inp); }
+    else if (e.key === "Escape") { e.preventDefault(); done = true; drawHits(); $("q").focus(); }
+    e.stopPropagation();
+  };
+  inp.onblur = () => { if (!done) drawHits(); };
+}
+async function saveQty(id, raw, inp) {
+  const r = idx.get(id); if (!r) return;
+  const t = String(raw).trim(), v = Number(t);
+  if (!/^\d+$/.test(t) || v > 100000) { say("Kirjoita määrä kokonaislukuna (0 tai enemmän).", 1); drawHits(); return $("q").focus(); }
+  const old = r.quantity;
+  if (v === old) { drawHits(); return $("q").focus(); }
+  const why = v === 0 ? "rivi poistuu päälistalta, koska määrä on 0" : Math.abs(v - old) >= 20 ? `määrä muuttuu paljon (${old} → ${v} kpl)` : "";
+  if (why && !confirm(`Muutetaanko määrä: ${r.name} ${old} → ${v} kpl?\n\nHuom: ${why}.`)) { drawHits(); return $("q").focus(); }
+  if (inp) inp.disabled = true;
+  const {data: row, error} = await db.rpc("set_quantity", {p_row: id, p_qty: v});
+  if (error) { say(/KORISSA/.test(error.message) ? "Rivi on jo siirretty koriin, päivitä lista." : /EI_LOYTYNYT/.test(error.message) ? "Riviä ei enää löydy, päivitä lista." : errText(error), 1); return loadCards(true); }
+  upsert(row); refresh(); $("q").focus();
+  say(`Määrä muutettu: ${r.name} ${old} → ${v} kpl`);
+}
+
+async function add(id) {
+  const c = idx.get(id), q = Math.max(1, parseInt($("qty").value) || 1);
+  const target = me()?.cart_id;
+  if (!target) return say("Siirrä avatarisi korin viereen (tai valitse avatar), niin kortit menevät siihen koriin.", 1);
+  if (!c || c.quantity < q) return say(`Saldo ei riitä (${c ? c.quantity : 0} kpl).`, 1);
+  c.quantity -= q; $("q").value = ""; resetQty(); sel = 0; refresh(); $("q").focus();
+  const {data, error} = await db.rpc("add_to_cart", {p_card: id, p_cart: target, p_qty: q});
+  if (error) { say(error.message.includes("EI_SAATAVILLA") ? "Ei enää saatavilla: toinen käyttäjä ehti ensin." : error.message, 1); return loadCards(true); }
+  upsert(data); refresh(); say(`Lisätty: ${c.name} ×${q} → ${carts.find(k => k.id === target)?.name}`); beep("Add");
+}
+
+// ---------- korin näkymä ----------
+function renderCart() {
+  renderSide(); $("dn").textContent = cartName();
+  const rows = cards.filter(c => c.cart_id === cartId), k = carts.find(c => c.id === cartId);
+  const why = delBlock(rows); $("dc").disabled = !!why; $("dc").title = why || "Poista tyhjä kori";
+  const part = {l: [], m: [], e: []};
+  for (const c of rows) (c.data?._manual ? (c.data._ei_irto ? part.e : part.m) : part.l).push(c);
+  const sum = a => a.reduce((t, c) => t + c.quantity * num(c.price), 0).toFixed(2);
+  const cnt = (n, a) => `<span><b>${n}</b>: ${sum(a)} € <span class="mu">[${qtyOf(a)} kpl, ${a.length} riviä]</span></span>`;
+  $("cc").innerHTML = cnt("Listalta löydetyt", part.l) + cnt("Käsin lisätyt", part.m) + cnt("Ei irtokortti", part.e);
+  $("cg").innerHTML = '<option value="">– ei kokonaisuutta –</option>' + groups.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join("");
+  $("cg").value = k?.group_id || "";
+  $("cv").textContent = cartValue(rows); $("cv").className = valClass(rows); $("cq").textContent = qtyOf(rows);
+  $("cm").textContent = num(k?.sold_total).toFixed(2); $("cx").textContent = num(k?.sold_exact).toFixed(2);
+  $("cb").innerHTML = rows.map(c => `<tr class="${hl.has(c.id) ? "hl" : ""}">` +
+    cols().map(f => `<td${numCol(f)}>${f === "price" ? `<span class="pe" data-id="${c.id}" title="Klikkaa muuttaaksesi hintaa">${esc(val(c, f))}</span>` : esc(val(c, f))}${priceCell(c, f)}${f === "name" && c.data?._manual ? ` <span class="mu">(käsin${c.data._ei_irto ? ", ei irtokortti" : ""})</span>` : ""}</td>`).join("") +
+    `<td><button class="g" data-a="cm" data-id="${c.id}" title="Avaa kortin Cardmarket-sivu (cardmarketId)">Cardmarket</button> <button class="g" data-a="ret" data-id="${c.id}">Palauta</button> <button data-a="sell" data-id="${c.id}">Myyty</button></td></tr>`).join("");
+}
+$("hb").onclick = () => {
+  if (hl.size) hl = new Set();
+  else hl = new Set(cards.filter(c => c.cart_id === cartId).sort((a, b) => num(b.price) - num(a.price)).slice(0, 3).map(c => c.id));
+  renderCart();
+};
+async function savePrice(id, raw, inp) {
+  const r = idx.get(id); if (!r) return;
+  const v = Number(String(raw).trim().replace(",", "."));
+  if (String(raw).trim() === "" || !isFinite(v) || v < 0) { say("Kirjoita hinta numerona (esim. 1,50).", 1); return renderCart(); }
+  if (v === num(r.price)) return renderCart();
+  const old = num(r.price);
+  let why = priceIssue(String(v));
+  if (old > 0 && (v >= old * 10 || v <= old / 10)) why = (why ? why + "; " : "") + `hinta muuttuu yli 10-kertaisesti (${old.toFixed(2)} → ${v})`;
+  if (why && !confirm(`Tarkista hinta: ${v} € (${why}).\n\nOnko hinnoittelu varmasti oikein? Tallennetaanko silti?`)) return renderCart();
+  if (inp) inp.disabled = true;
+  const {data: row, error} = await db.rpc("set_price", {p_row: id, p_price: v});
+  if (error) { say(error.message, 1); return renderCart(); }
+  upsert(row); refresh();
+  say(`Hinta muutettu: ${r.name} ${old.toFixed(2)} → ${v.toFixed(2)} €`);
+}
+function editPrice(sp) {
+  const id = Number(sp.dataset.id), r = idx.get(id); if (!r || sp.querySelector("input")) return;
+  const inp = document.createElement("input");
+  inp.value = String(num(r.price)); inp.inputMode = "decimal"; inp.style.width = "5em"; inp.className = "n";
+  sp.textContent = ""; sp.appendChild(inp); inp.focus(); inp.select();
+  let done = false;
+  inp.onkeydown = e => {
+    if (e.key === "Enter") { e.preventDefault(); done = true; savePrice(id, inp.value, inp); }
+    else if (e.key === "Escape") { e.preventDefault(); done = true; renderCart(); }
+    e.stopPropagation();
+  };
+  inp.onblur = () => { if (!done) renderCart(); };
+}
+$("cb").onclick = async e => {
+  const pe = e.target.closest(".pe"); if (pe) return editPrice(pe);
+  const b = e.target.closest("button"); if (!b) return;
+  const id = Number(b.dataset.id), r = idx.get(id); if (!r) return;
+  if (b.dataset.a === "cm") {   // Cardmarket-haku: nimi + keräilynumero (cn) yksilöi kortin
+    const cmId = String(r.data?.cardmarketId ?? "").trim();   // Cardmarketin oma ohjaus: ID -> tuotesivu (sama linkki kuin Scryfallilla)
+    if (/^\d+$/.test(cmId)) return void window.open("https://www.cardmarket.com/en/Magic/Products?idProduct=" + cmId, "_blank", "noopener");
+    const t = [r.name, r.data?.cn].filter(x => x !== undefined && x !== null && String(x).trim() !== "").join(" ");   // varalla: haku
+    return void window.open("https://www.cardmarket.com/en/Magic/Products/Search?searchString=" + encodeURIComponent(t), "_blank", "noopener");
+  }
+  if (b.dataset.a === "ret") {
+    const m = r.origin_id ? idx.get(r.origin_id) : null; if (m && !m.cart_id) m.quantity += r.quantity;
+    dropWhere(c => c.id === id); refresh();
+    const {error} = await db.rpc("return_row", {p_row: id});
+    if (error) { say(error.message, 1); loadCards(true); } else say(r.data?._manual ? `Poistettu korista: ${r.name} ×${r.quantity} (ei kuulunut päälistalle)` : `Palautettu päälistalle: ${r.name} ×${r.quantity}`);
+  } else {
+    const k = carts.find(c => c.id === r.cart_id); if (k) { k.sold_total = num(k.sold_total) + r.quantity * num(r.price) + 0.05; k.sold_exact = num(k.sold_exact) + r.quantity * num(r.price); }
+    const g = k && groups.find(x => x.id === k.group_id); if (g) { g.sold_total = num(g.sold_total) + r.quantity * num(r.price) + 0.05; g.sold_exact = num(g.sold_exact) + r.quantity * num(r.price); }
+    dropWhere(c => c.id === id); refresh();
+    const {error} = await db.rpc("sell_row", {p_row: id});
+    if (error) { say(error.message, 1); loadCards(true); loadCarts(); } else { say(`Myyty: ${r.name} ×${r.quantity}`); beep("Sell"); }
+  }
+};
+$("sc").onclick = async () => {
+  const rows = cards.filter(c => c.cart_id === cartId);
+  if (!rows.length) return say("Kori on tyhjä.", 1);
+  const v = cartValue(rows);
+  if (!confirm(`Myydäänkö koko kori "${cartName()}" (${rows.length} riviä, ${v} €)?`)) return;
+  const {error} = await db.rpc("sell_cart", {p_cart: cartId});
+  if (error) say(error.message, 1); else { say(`Kori myyty: ${v} € lisätty korin laskuriin.`); beep("Sell"); }
+  await loadCards(); await loadCarts(); await loadGroups();
+};
+
+// ---------- sivupalkki, myydyt, vienti, haku ulkopuolelta ----------
+function renderSide() {
+  const by = new Map();
+  for (const c of cards) if (c.cart_id) (by.get(c.cart_id) || by.set(c.cart_id, []).get(c.cart_id)).push(c);
+  const mineId = me()?.cart_id, gname = id => groups.find(g => g.id === id)?.name || "";
+  const fk = k => fkLabel(k) + lockMark(k);
+  // Aktiivinen kori: iso ruutu (kortit näkyvät) + avatar-paikka
+  const full = k => {
+    const rows = by.get(k.id) || [];
+    const top = rows.slice().sort((a, b) => num(b.price) - num(a.price)).slice(0, 3)
+      .map(c => `${esc((c.name || "").slice(0, 5))} ${num(c.price).toFixed(2)}`).join(" | ");
+    const here = avatars.filter(a => a.cart_id === k.id), o = here.find(a => a.user_id === meId) || here[0];
+    const col = o ? esc(o.color || DEFCOL) : "";
+    const avs = here.map(a => { const m = a.user_id === meId;
+      return `<span class="avw" title="${esc(a.label)}"><span class="av${m ? " me" : ""}"${m ? ' draggable="true"' : ""} style="outline-color:${esc(a.color || DEFCOL)}">${avHtml(a)}</span><small>${esc(a.label)}</small></span>`; }).join("");
+    return `<div class="srow" data-r="${k.id}"><div class="thumb" role="button" tabindex="0" data-c="${k.id}"${col ? ` style="border-color:${col};box-shadow:0 0 0 2px ${col}"` : ""}>` +
+      `<div class="t1"><b>${fk(k)}${esc(k.name)}</b><span class="v ${valClass(rows)}">${cartValue(rows)} € [${qtyOf(rows)}]</span></div>` +
+      (k.group_id ? `<div class="t2 mu">${esc(gname(k.group_id))}</div>` : "") +
+      `<div class="t2 mu">${top || "tyhjä"}</div></div><div class="slot" data-s="${k.id}">${avs}</div></div>`;
+  };
+  // Muut korit: pieni ruutu (nimi + summa). Klikkaus = tee aktiiviseksi, ⤢ = avaa sisältö
+  const tile = k => {
+    const rows = by.get(k.id) || [], here = avatars.filter(a => a.cart_id === k.id), col = here[0] ? esc(here[0].color || DEFCOL) : "";
+    const avs = here.map(a => `<span class="av s" title="${esc(a.label)}">${avHtml(a)}</span>`).join("");
+    return `<div class="tile" role="button" tabindex="0" data-t="${k.id}" data-r="${k.id}"${col ? ` style="border-color:${col};box-shadow:0 0 0 2px ${col}"` : ""} title="Klikkaa: tee tästä aktiivinen kori">` +
+      `<div class="tn">${fk(k)}${esc(k.name)}</div><div class="tv ${valClass(rows)}">${cartValue(rows)} € [${qtyOf(rows)}]</div>` +
+      `<div class="ta">${avs}</div><button class="g to" data-o="${k.id}" title="Avaa korin sisältö">⤢</button></div>`;
+  };
+  const gsec = g => {
+    const n = carts.filter(k => k.group_id === g.id).length, list = carts.filter(k => k.group_id === g.id && k.id !== mineId);
+    return `<div class="grp"><div class="ghead"><b title="${esc(g.name)}">${esc(g.name)}</b><span class="gb">` +
+      `<button class="g" data-ga="${g.id}" title="Uusi kori tähän kokonaisuuteen">+ kori</button><button class="g" data-gr="${g.id}" title="Nimeä uudelleen">✎</button><button class="g" data-gd="${g.id}" title="Poista kokonaisuus (korit säilyvät)">✕</button></span>` +
+      `<span class="gv">Myyty: <b>${num(g.sold_total).toFixed(2)} €</b> <span class="mu">(tarkat ${num(g.sold_exact).toFixed(2)} €, ${n} koria)</span></span></div>` +
+      `<div class="tiles">${list.map(tile).join("") || '<span class="mu">ei muita koreja</span>'}</div></div>`;
+  };
+  const mc = carts.find(k => k.id === mineId), loose = carts.filter(k => !k.group_id && k.id !== mineId);
+  $("sbody").innerHTML =
+    (mc ? "<b>Aktiivinen kori</b>" + full(mc) : '<p class="mu" style="margin:6px 0">Ei aktiivista koria. Klikkaa korin ruutua, niin avatarisi siirtyy siihen.</p>') +
+    groups.map(gsec).join("") +
+    (loose.length ? `<div class="grp"><div class="ghead"><b>Muut korit</b></div><div class="tiles">${loose.map(tile).join("")}</div></div>` : "") +
+    (!carts.length ? '<p class="mu">Ei koreja.</p>' : "");
+  $("mine").innerHTML = me() ? `${avHtml(me())} Lisäyskori: <b>${mc ? esc(mc.name) : "ei valittu (klikkaa korin ruutua)"}</b>` : "Valitse avatar →";
+}
+const openCart = id => { cartId = id; localStorage.setItem("kori", id); hl = new Set(); $("cs").value = id; renderCart(); if (!$("dlg").open) $("dlg").showModal(); };
+// F-näppäimet: F1–F4, F6–F10 = korit sivupalkin järjestyksessä (F5, F11 ja F12 jätetty selaimelle).
+// Oletus: F-näppäin avaa korin (sama näppäin uudelleen sulkee sen), Shift+F siirtää oman avatarin korin viereen. Asetuksista voi vaihtaa päinvastoin ja valita korit näppäimille.
+const FK = ["F1", "F2", "F3", "F4", "F6", "F7", "F8", "F9", "F10"];
+const fkCart = key => { const m = S.fmap?.[key]; if (m === "-") return null; if (m) return carts.find(c => c.id === m) || null; return carts[FK.indexOf(key)] || null; };
+const fkLabel = k => { const key = FK.find(f => fkCart(f)?.id === k.id); return key ? `<kbd>${key}</kbd>` : ""; };
+document.addEventListener("keydown", e => {
+  const i = FK.indexOf(e.key);
+  if (i < 0 || e.ctrlKey || e.altKey || e.metaKey || $("app").classList.contains("hide")) return;
+  if ([...document.querySelectorAll("dialog[open]")].some(d => d.id !== "dlg")) return;   // muut ikkunat auki: ei tehdä mitään
+  e.preventDefault();
+  const k = fkCart(e.key); if (!k) return say(`Näppäimelle ${e.key} ei ole koria.`, 1);
+  if ((S.fmode === "move") !== e.shiftKey) return tryMove(k.id);
+  if ($("dlg").open && cartId === k.id) return $("dlg").close();
+  openCart(k.id);
+});
+$("dlg").addEventListener("close", () => $("q").focus());
+$("side").onclick = e => {
+  const o = e.target.closest("[data-o]"); if (o) return openCart(o.dataset.o);
+  const ga = e.target.closest("[data-ga]"); if (ga) return newCartIn(ga.dataset.ga);
+  const gr = e.target.closest("[data-gr]"); if (gr) return renameGroup(gr.dataset.gr);
+  const gd = e.target.closest("[data-gd]"); if (gd) return deleteGroup(gd.dataset.gd);
+  const s = e.target.closest("[data-s]"); if (s) return tryMove(s.dataset.s);
+  const tl = e.target.closest("[data-t]"); if (tl) return tryMove(tl.dataset.t);
+  const t = e.target.closest("[data-c]"); if (t) openCart(t.dataset.c);
+};
+$("side").onkeydown = e => {
+  if (e.key !== "Enter" || e.target.closest("input")) return;
+  const tl = e.target.closest("[data-t]"); if (tl) return tryMove(tl.dataset.t);
+  const t = e.target.closest("[data-c]"); if (t) openCart(t.dataset.c);
+};
+
+// ---------- korikokonaisuudet ----------
+const gErr = e => e.message.includes("KOKONAISUUS_OLEMASSA") ? "Samanniminen kokonaisuus on jo olemassa." : e.message;
+async function createGroup() {
+  const n = $("gn").value.trim(); if (!n) return;
+  const {error} = await db.rpc("create_group", {p_name: n});
+  if (error) return say(gErr(error), 1);
+  $("gn").value = ""; await loadGroups(); say(`Kokonaisuus "${n}" luotu. Lisää siihen koreja "+ kori"-napilla.`);
+}
+$("gb").onclick = createGroup;
+$("gn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); createGroup(); } };
+async function newCartIn(gid) {
+  const n = prompt(`Uuden korin nimi (kokonaisuus: ${groups.find(g => g.id === gid)?.name || ""}):`);
+  if (!n || !n.trim()) return;
+  const nimi = n.trim().slice(0, 60), vanha = carts.find(c => c.name.trim().toLowerCase() === nimi.toLowerCase());
+  if (vanha) return say(`Kori "${vanha.name}" on jo olemassa.`, 1);
+  const {data, error} = await db.rpc("create_cart", {p_name: nimi});
+  if (error) return say(error.message.includes("KORI_OLEMASSA") ? "Samanniminen kori on jo olemassa." : errText(error), 1);
+  const r = await db.rpc("set_cart_group", {p_cart: data, p_group: gid});
+  if (r.error) say(r.error.message, 1);
+  await loadCarts();
+  tryMove(data);   // uusi kori tulee heti omaksi aktiiviseksi koriksi
+}
+async function renameGroup(gid) {
+  const g = groups.find(x => x.id === gid); if (!g) return;
+  const n = prompt("Kokonaisuuden uusi nimi:", g.name);
+  if (!n || !n.trim() || n.trim() === g.name) return;
+  const {error} = await db.rpc("rename_group", {p_group: gid, p_name: n});
+  if (error) return say(gErr(error), 1);
+  await loadGroups();
+}
+async function deleteGroup(gid) {
+  const g = groups.find(x => x.id === gid); if (!g) return;
+  if (!confirm(`Poistetaanko kokonaisuus "${g.name}"?\n\nKorit säilyvät, mutta ne irtoavat kokonaisuudesta ja kokonaisuuden myyntilaskuri (${num(g.sold_total).toFixed(2)} €) poistuu. Laskuri jää talteen muutoshistoriaan.`)) return;
+  const {error} = await db.rpc("delete_group", {p_group: gid});
+  if (error) return say(error.message, 1);
+  await loadGroups(); await loadCarts();
+}
+$("cg").onchange = async () => {
+  const {error} = await db.rpc("set_cart_group", {p_cart: cartId, p_group: $("cg").value || null});
+  if (error) say(error.message, 1); else await loadCarts();
+};
+$("dx").onclick = () => $("dlg").close();
+$("dx2").onclick = () => $("dlg2").close();
+for (const d of ["dlg", "dlg2", "dlg5", "dlg9"]) $(d).onclick = e => { if (e.target === $(d)) $(d).close(); };
+
+let st;
+async function loadSold() {
+  const t = $("sf").value.trim();
+  let q = db.from("sold_cards").select("*").order("sold_at", {ascending: false}).limit(1000);
+  if (t) q = q.ilike("name", "%" + t + "%");
+  const {data, error} = await q;
+  if (error) { $("ss").textContent = error.message; return; }
+  $("sh").innerHTML = "<tr><th>Myyty</th><th>Kori</th>" + heads().slice(4) + "<th></th></tr>";
+  const batch = new Map(); for (const r of data) { const k = r.cart_id + "|" + r.sold_at; batch.set(k, (batch.get(k) || 0) + 1); }
+  const shown = new Set();
+  $("sbd").innerHTML = data.map(r => {
+    const k = r.cart_id + "|" + r.sold_at, n = batch.get(k), first = !shown.has(k); shown.add(k);
+    const own = r.sold_by && r.sold_by === meId, recent = Date.now() - new Date(r.sold_at).getTime() < 7 * 86400000;
+    const can = isAdmin || (own && recent);
+    const act = can ? `<button class="g" data-us="${esc(r.id)}" title="Palauttaa kortin koriin ja pienentää korin myyntilaskuria">Peru myynti</button>` +
+      (n > 1 && first ? ` <button class="g" data-ub="${esc(r.id)}" data-n="${n}" title="Koko korin myynti kerralla">Peru koko erä (${n})</button>` : "") : '<span class="mu" title="${own ? "Vain pääkäyttäjä voi perua yli 7 päivän vanhan myynnin" : "Myynnin voi perua vain sen tehnyt käyttäjä tai pääkäyttäjä"}">${own ? "yli 7 pv" : ""}</span>';
+    return `<tr><td>${esc(new Date(r.sold_at).toLocaleString("fi-FI"))}</td><td>${esc(r.cart_name)}</td>` +
+      cols().map(k2 => `<td${numCol(k2)}>${esc(val(r, k2))}</td>`).join("") + `<td>${act}</td></tr>`;
+  }).join("");
+  $("ss").textContent = `${data.length} riviä (max 1000 uusinta), arvo ${data.reduce((s, r) => s + r.quantity * num(r.price), 0).toFixed(2)} €`;
+}
+$("sb").onclick = () => { $("dlg2").showModal(); loadSold(); };
+$("sbd").onclick = async e => {
+  const one = e.target.closest("[data-us]"), all = e.target.closest("[data-ub]"), b = one || all; if (!b) return;
+  const id = Number(one ? one.dataset.us : all.dataset.ub), n = all ? Number(all.dataset.n) : 1;
+  const tr = b.closest("tr"), nm = tr?.children?.[2]?.textContent || "kortti";
+  if (!confirm(all ? `Perutaanko koko myynti (${n} riviä)?\n\nKortit palaavat koriin ja korin myyntilaskuri pienenee.` : `Perutaanko myynti: ${nm}?\n\nKortti palaa koriin ja korin myyntilaskuri pienenee.`)) return;
+  b.disabled = true;
+  const {data, error} = await db.rpc("undo_sale", {p_sold: id, p_batch: !!all});
+  if (error) { say(/EI_OIKEUTTA/.test(error.message || "") ? "Myynnin voi perua vain sen tehnyt käyttäjä tai pääkäyttäjä." : errText(error), 1); return loadSold(); }
+  say(`Myynti peruttu: ${data.rows} riviä (${data.qty} kpl) ${data.to === "kori" ? `palautettu koriin ${data.cart || ""}` : "palautettu päälistalle (kori oli poistettu)"}.`);
+  await loadCards(); await loadCarts(); await loadGroups(); loadSold();
+};
+$("sf").oninput = () => { clearTimeout(st); st = setTimeout(loadSold, 300); };
+
+// ---------- muutoshistoria (kuka teki mitä ja milloin) ----------
+let ht;
+const histInfo = r => { const d = r.details || [];
+  return [d.tiedosto && `${d.tiedosto}${d.rivit != null ? ` (${d.rivit} riviä)` : ""}`, d.alkukirjain && `alkukirjain: ${d.alkukirjain}`, (d.myyty_rivit || d.korissa_rivit || d.viety_rivit) && `jäi: myyty ${d.myyty_rivit || 0}, korissa ${d.korissa_rivit || 0}, viety ${d.viety_rivit || 0} riviä`, d.vanha_hinta != null && `${num(d.vanha_hinta).toFixed(2)} → ${num(d.uusi_hinta).toFixed(2)} €`, d.vanha_maara != null && `${d.vanha_maara} → ${d.uusi_maara} kpl`, d.omistaja && `omistaja: ${d.omistaja}`, d.kenelle && `kenelle: ${d.kenelle}`, d.vanha && "ennen historiaa"].filter(Boolean).join(", "); };
+function histQuery(limit) {
+  let q = db.from("audit_log").select("*").order("at", {ascending: false}).order("id", {ascending: false}).limit(limit);
+  const t = $("hf").value.trim().replace(/[,()%*]/g, " ").trim();
+  if (t) q = q.or(`card_name.ilike.%${t}%,user_name.ilike.%${t}%,cart_name.ilike.%${t}%,user_email.ilike.%${t}%`);
+  if ($("ha").value) q = q.eq("action", $("ha").value);
+  return q;
+}
+async function loadHist() {
+  const {data, error} = await histQuery(500);
+  if (error) { $("hs").textContent = error.message; return; }
+  $("hb2").innerHTML = data.map(r => `<tr><td>${esc(new Date(r.at).toLocaleString("fi-FI"))}</td><td>${esc(r.user_name)}${r.user_email ? ` <span class="mu">${esc(r.user_email.split("@")[0])}</span>` : ""}</td>` +
+    `<td><b>${esc(r.action)}</b></td><td>${esc(r.card_name)}</td><td class="n">${esc(r.quantity)}</td><td class="n">${r.price == null ? "" : num(r.price).toFixed(2)}</td><td>${esc(r.cart_name)}</td><td class="mu">${esc(histInfo(r))}</td></tr>`).join("");
+  $("hs").textContent = `${data.length} riviä${data.length === 500 ? " (uusimmat 500, tarkenna hakua tai lataa CSV)" : ""}`;
+}
+$("hi").onclick = () => { $("dlg9").showModal(); loadHist(); };
+$("hx").onclick = () => $("dlg9").close();
+$("dlg9").addEventListener("close", () => $("q").focus());
+$("hf").oninput = () => { clearTimeout(ht); ht = setTimeout(loadHist, 300); };
+$("ha").onchange = loadHist;
+$("hd").onclick = async () => {
+  $("hs").textContent = "Haetaan…";
+  const {data, error} = await histQuery(20000);
+  if (error) return $("hs").textContent = error.message;
+  const q = v => { v = String(v ?? ""); return /[",\r\n;]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const head = ["aika", "henkilö", "sähköposti", "toiminto", "kortti", "kpl", "hinta", "kori", "lisätieto"];
+  const csv = "\ufeff" + [head.join(";"), ...data.map(r => [new Date(r.at).toLocaleString("fi-FI"), r.user_name, r.user_email, r.action, r.card_name, r.quantity, r.price, r.cart_name, histInfo(r)].map(q).join(";"))].join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = `muutoshistoria_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  $("hs").textContent = `${data.length} riviä ladattu`;
+};
+
+// Vienti: sama otsikkorivi kuin tuotavassa tiedostossa. Tuonnissa poistetut sarakkeet viedään tyhjinä.
+const VIENTI = ["cardmarketId","quantity","name","set","setCode","cn","condition","language","isFoil","isSigned","finishType","oldPrice","price","comment","location","nameDE","nameES","nameFR","nameIT","rarity","listedAt","countryEdition"];
+function exportCsvDownload(data, fname) {
+  const q = v => { v = String(v ?? ""); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = [VIENTI.join(","), ...data.map(c => VIENTI.map(k => q(k === "name" || k === "quantity" || k === "price" ? c[k] : c.data?.[k])).join(","))].join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = fname; a.click(); URL.revokeObjectURL(a.href);
+  return a.download;
+}
+function exportSel() {
+  const m = $("xm").value, v = $("xl").value.trim();
+  if (m === "a") { if (!v) return {err: "Kirjoita alkukirjain."}; return {rows: cards.filter(c => isMain(c) && c.n.startsWith(v.toLowerCase())), label: v, what: `nimi alkaa ${v.toUpperCase()}`, file: `varasto_${v.toUpperCase()}.csv`}; }
+  if (m === "s") { if (!v) return {err: "Kirjoita setin lyhenne (esim. XTRK)."}; const k = v.toLowerCase();
+    return {rows: cards.filter(c => isMain(c) && String(c.data?.setCode ?? "").toLowerCase() === k), label: "setti " + v.toUpperCase(), what: `setti ${v.toUpperCase()}`, file: `varasto_setti_${v.toUpperCase().replace(/[^A-Z0-9]/g, "")}.csv`}; }
+  const qv = $("q").value.trim();
+  if (!qv && !fCount() && !setLock) return {err: "Rajaa ensin päälistaa haulla, setin lukituksella tai suodattimilla: nyt valittuna olisi koko päälista."};
+  const desc = [setLock && "setti " + setLock.toUpperCase(), qv && `haku "${qv}"`, fCount() && `${fCount()} suodatinta`].filter(Boolean).join(", ");
+  return {rows: hits.slice(), label: ("haku: " + desc).slice(0, 60), what: `nykyiset hakutulokset (${desc})`, file: `varasto_haku_${new Date().toISOString().slice(0, 10)}.csv`};
+}
+function exportInfo() {
+  const m = $("xm").value;
+  $("xll").classList.toggle("hide", m === "h");
+  $("xlt").textContent = m === "s" ? "Setti" : "Alkukirjain"; $("xl").maxLength = m === "s" ? 8 : 3; $("xl").placeholder = m === "s" ? "XTRK" : "A";
+  const x = exportSel();
+  $("xinfo").textContent = x.err ? (m === "h" ? x.err : "Viedyt rivit poistuvat päälistalta") :
+    `${x.rows.length} riviä, ${x.rows.reduce((t, c) => t + c.quantity, 0)} kpl, arvo ${x.rows.reduce((t, c) => t + c.quantity * num(c.price), 0).toFixed(2)} €. Viedyt rivit poistuvat päälistalta.`;
+}
+$("xm").onchange = () => { exportInfo(); if ($("xm").value !== "h") $("xl").focus(); };
+$("xl").oninput = exportInfo;
+$("xl").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("xb").click(); } };
+$("xb").onclick = async () => {
+  const x = exportSel(); if (x.err) return say(x.err, 1);
+  if (!x.rows.length) return say(`Ei vietäviä rivejä (${x.what}).`, 1);
+  const kpl = x.rows.reduce((t, c) => t + c.quantity, 0), val = x.rows.reduce((t, c) => t + c.quantity * num(c.price), 0);
+  if (!confirm(`Viedään ${x.rows.length} riviä (${kpl} kpl, arvo ${val.toFixed(2)} €) – ${x.what} – ja POISTETAAN ne päälistalta. Jatketaanko?`)) return;
+  $("xb").disabled = true;
+  let data = [];
+  if ($("xm").value === "a") {
+    const r = await db.rpc("export_rows", {p_prefix: x.label});   // poistaa rivit ja palauttaa täsmälleen poistetut rivit
+    if (r.error) { $("xb").disabled = false; return say("Vienti epäonnistui, mitään ei poistettu: " + r.error.message, 1); }
+    data = r.data || [];
+  } else {
+    const ids = x.rows.map(c => c.id);
+    for (let i = 0; i < ids.length; i += 2000) {
+      const r = await db.rpc("export_ids", {p_ids: ids.slice(i, i + 2000), p_label: x.label});
+      if (r.error) {
+        if (data.length) exportCsvDownload(data, "osittainen_" + x.file);
+        $("xb").disabled = false; await loadCards();
+        return say(data.length ? `Vienti keskeytyi: ${data.length} riviä vietiin ja ne latautuivat tiedostona, loput jäivät päälistalle. ${errText(r.error)}` : "Vienti epäonnistui, mitään ei poistettu: " + errText(r.error), 1);
+      }
+      data.push(...(r.data || []));
+    }
+  }
+  $("xb").disabled = false;
+  if (!data.length) return say("Ei vietäviä rivejä (ehkä ne oli juuri siirretty koriin).", 1);
+  const fn = exportCsvDownload(data, x.file);
+  if ($("xm").value === "a") cards.filter(c => isMain(c) && c.n.startsWith(x.label.toLowerCase())).forEach(c => c.quantity = 0);
+  else { const set = new Set(x.rows.map(c => c.id)); cards.filter(c => set.has(c.id) && !c.cart_id).forEach(c => c.quantity = 0); }
+  refresh();
+  say(`Viety ja poistettu päälistalta: ${data.length} riviä (${fn}).` + (data.length < x.rows.length ? ` ${x.rows.length - data.length} riviä jäi viemättä, koska ne oli ehditty siirtää koriin.` : ""));
+  $("xl").value = ""; $("xbox").classList.add("hide");
+};
+$("xt").onclick = () => { $("xbox").classList.toggle("hide"); if (!$("xbox").classList.contains("hide")) { exportInfo(); if ($("xm").value !== "h") $("xl").focus(); } };
+
+
+// ---------- kortti käsin (ei päälistalla) ----------
+function openManual() {
+  const target = me()?.cart_id;
+  if (!target) return say("Siirrä avatarisi korin viereen (tai valitse avatar), niin kortti menee siihen koriin.", 1);
+  $("mk").textContent = `"${carts.find(k => k.id === target)?.name || ""}"`;
+  $("mn").value = $("q").value.trim(); $("mq").value = $("qty").value || 1; $("mp").value = "";
+  for (const f of ["ms", "mcn", "mco", "ml", "mf"]) $(f).value = "";
+  $("mei").checked = false;
+  $("me").textContent = ""; $("dlg8").showModal();
+  ($("mn").value ? $("mp") : $("mn")).focus();
+}
+$("mb").onclick = openManual;
+$("mx").onclick = () => $("dlg8").close();
+$("dlg8").addEventListener("close", () => $("q").focus());
+$("mc").onclick = () => { const t = $("mn").value.trim(); if (t) window.open("https://www.cardmarket.com/en/Magic/Products/Search?searchString=" + encodeURIComponent(t), "_blank", "noopener"); };
+$("mg").onclick = () => { const t = $("mn").value.trim(); if (t) window.open("https://www.google.com/search?q=" + encodeURIComponent(t + " mtg card price cardmarket"), "_blank", "noopener"); };
+$("my").onclick = async () => {
+  const target = me()?.cart_id, name = $("mn").value.trim(), hinta = Number($("mp").value.trim().replace(",", "."));
+  const qty = parseInt($("mq").value);
+  if (!target) return $("me").textContent = "Avatarisi ei ole korin vieressä.";
+  if (!name) return $("me").textContent = "Kirjoita nimi.";
+  if ($("mp").value.trim() === "" || !isFinite(hinta) || hinta < 0) return $("me").textContent = "Kirjoita hinta (esim. 1,50).";
+  if (!(qty >= 1)) return $("me").textContent = "Määrän pitää olla vähintään 1.";
+  const why = priceIssue(String(hinta));
+  if (why && !confirm(`Tarkista hinta: ${hinta} € (${why}).\n\nOnko hinnoittelu varmasti pyöristetty oikein? Lisätäänkö kortti silti?`)) return;
+  const data = {};
+  for (const [f, k] of [["ms", "setCode"], ["mcn", "cn"], ["mco", "condition"], ["ml", "language"], ["mf", "finishType"]]) if ($(f).value.trim()) data[k] = $(f).value.trim();
+  if ($("mei").checked) data._ei_irto = true;
+  $("my").disabled = true;
+  const {data: row, error} = await db.rpc("add_manual", {p_cart: target, p_name: name, p_qty: qty, p_price: hinta, p_data: data});
+  $("my").disabled = false;
+  if (error) return $("me").textContent = error.message;
+  upsert(row); $("dlg8").close(); $("q").value = ""; resetQty(); sel = 0; refresh();
+  beep("Add"); say(`Lisätty käsin${$("mei").checked ? " (ei irtokortti)" : ""}: ${name} ×${qty} (${hinta.toFixed(2)} €) → ${carts.find(k => k.id === target)?.name}`);
+};
+for (const f of ["mn", "mp", "mq", "ms", "mcn", "mco", "ml", "mf"]) $(f).onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("my").click(); } };
+
+// Haku ulkopuolelta (avautuu uuteen välilehteen)
+const ulos = url => { const t = $("q").value.trim(); if (!t) return say("Kirjoita ensin nimi hakukenttään.", 1); window.open(url(t), "_blank", "noopener"); };
+$("hc").onclick = () => ulos(t => "https://www.cardmarket.com/en/Magic/Products/Search?searchString=" + encodeURIComponent(t));
+$("hg").onclick = () => ulos(t => "https://www.google.com/search?q=" + encodeURIComponent(t + " mtg card price cardmarket"));
+
+// ---------- korin poisto: vain tyhjä kori, jonka vieressä on oma avatar ----------
+function delBlock(rows) {
+  if (rows.length) return "Kori ei ole tyhjä. Palauta tai myy rivit ensin.";
+  const ow = ownerOf(cartId);
+  if (ow && ow.user_id !== meId && !isAdmin) return `Tämä on käyttäjän ${ow.label} nimimerkkikori. Vain hän (tai pääkäyttäjä) voi poistaa sen.`;
+  if (!isAdmin && me()?.cart_id !== cartId) return "Voit poistaa vain sen korin, jonka vieressä oma avatarisi on.";
+  return "";
+}
+$("dc").onclick = async () => {
+  const k = carts.find(c => c.id === cartId); if (!k) return;
+  const why = delBlock(cards.filter(c => c.cart_id === cartId));
+  if (why) return say(why, 1);
+  const msg = `Poistetaanko tyhjä kori "${k.name}"?` +
+    (num(k.sold_total) > 0 ? `\nKorin "Myyty yhteensä" -laskuri (${num(k.sold_total).toFixed(2)} €) poistuu. Myydyt kortit säilyvät Myydyt-listassa.` : "");
+  if (!confirm(msg)) return;
+  const {error} = await db.rpc("delete_cart", {p_cart: cartId});
+  if (error) {
+    const m = error.message;
+    return say(m.includes("EI_OMISTAJA") ? errText(error) : m.includes("EI_OMA_KORI") ? "Voit poistaa vain sen korin, jonka vieressä oma avatarisi on."
+      : m.includes("KORI_EI_TYHJA") ? "Kori ei ole tyhjä. Palauta tai myy rivit ensin." : m, 1);
+  }
+  $("dlg").close(); say(`Kori "${k.name}" poistettu.`);
+  cartId = null; await loadCards(); await loadCarts(); await loadAvatars();
+};
+
+// ---------- viimeisimmän tuonnin peruutus ----------
+async function undoImp(i, ask) {
+  if (ask && !confirm(`Poistetaanko viimeisin tuonti?\n\nTiedosto: ${i.filename}\nTuotu: ${new Date(i.imported_at).toLocaleString("fi-FI")}\nRivejä: ${i.row_count}\n\nRivit poistetaan päälistalta ja varmuuskopiosta (palautettavissa Roskakorista 30 pv).`)) return;
+  ownImports.add(i.id);
+  const {error} = await db.rpc("undo_import", {p_import: i.id});
+  if (error) {
+    const m = error.message;
+    return say(m.includes("TUONTI_KAYTETTY") ? "Peruutus ei onnistu: tuonnin rivejä on jo siirretty koriin, myyty tai viety."
+      : m.includes("EI_VIIMEISIN") ? "Joku ehti tuoda uuden tiedoston. Tarkista tilanne ja yritä uudelleen." : errText(error), 1);
+  }
+  dropWhere(c => c.import_id === i.id); refresh();
+  $("isum").textContent = ""; say(`Tuonti "${i.filename}" peruttu.`); impViewLater();
+}
+$("ui").onclick = async () => {
+  const {data, error} = await db.from("imports").select("id,filename,row_count,imported_at").order("id", {ascending: false}).limit(1);
+  if (error) return say(error.message, 1);
+  if (!data.length) return say("Ei tuotuja tiedostoja.", 1);
+  undoImp(data[0], true);
+};
+
+// ---------- avatarit ----------
+const AVATARIT = ["🦊","🐼","🐯","🦁","🐸","🐙","🦉","🐧","🐢","🦄","🐝","🦋","🐳","🦖","🐺","🐨","🐵","🐰","🦀","🐞","🍄","🌵","🚀","⭐"];
+let groups = [];
+async function loadGroups() {
+  const {data, error} = await db.from("cart_groups").select("*").order("created_at");
+  if (error) return showErr("Kokonaisuudet", error);
+  groups = data; renderCart();
+}
+let avatars = [], meId = null, pickerShown = false, pendingMove = null;
+function me() { return avatars.find(a => a.user_id === meId); }
+// Korin arvo: rivien summa + 0.05 / rivi, pyöristettynä ylöspäin tasalukuun
+function cartValue(rows) {
+  if (!rows.length) return 0;
+  const s = rows.reduce((t, c) => t + c.quantity * num(c.price), 0) + 0.05 * rows.length;
+  return Math.ceil(Math.round(s * 100) / 100);
+}
+async function loadAvatars() {
+  const {data, error} = await db.from("avatars").select("*");
+  if (error) return showErr("Avatarit", error);
+  avatars = data; renderSide();
+  if (!me() && !pickerShown) { pickerShown = true; openPicker(); }
+}
+function openPicker() {
+  const taken = new Set(avatars.filter(a => a.user_id !== meId).map(a => a.emoji).filter(Boolean));
+  $("avc").value = me()?.color || DEFCOL; $("avn").value = me()?.label || ""; $("avnm").textContent = "";
+  $("pk").innerHTML = AVATARIT.map(e => `<button class="g" data-e="${e}"${taken.has(e) ? " disabled" : ""} style="font-size:1.6rem">${e}</button>`).join("");
+  $("dlg4").showModal();
+}
+$("av").onclick = openPicker;
+$("pc").onclick = () => $("dlg4").close();
+$("pk").onclick = async e => {
+  const b = e.target.closest("[data-e]"); if (!b) return;
+  const {error} = await db.rpc("set_avatar", {p_emoji: b.dataset.e});
+  if (error) return say(error.message.includes("AVATAR_VARATTU") ? "Avatar on jo toisella käyttäjällä." : error.message, 1);
+  $("dlg4").close(); await loadAvatars(); goHome();
+};
+
+// ---------- nimimerkkikorit, lukitus ja siirtopyynnöt ----------
+const normN = s => String(s ?? "").trim().toLowerCase();
+const ownerOf = cid => { const k = carts.find(c => c.id === cid); if (!k || !normN(k.name)) return null; return avatars.find(a => normN(a.label) === normN(k.name)) || null; };
+const ownCart = () => { const l = normN(me()?.label); return l ? carts.find(c => normN(c.name) === l) || null : null; };
+const lockMark = k => { const o = ownerOf(k.id); return o && o.user_id !== meId && !isAdmin ? `<span title="Käyttäjän ${esc(o.label)} nimimerkkikori: siirtyminen vaatii hänen luvan">🔒</span> ` : ""; };
+function errText(e) {
+  const m = e?.message || String(e);
+  if (m.includes("NIMI_VARATTU_KORI")) return "Nimimerkki on sama kuin olemassa olevan korin nimi. Voit ottaa sen nimimerkiksesi vain seisomalla itse siinä korissa.";
+  if (m.includes("NIMI_VARATTU")) return "Nimi on toisen käyttäjän nimimerkki, joten sitä ei voi käyttää korin nimenä.";
+  if (m.includes("NIMIMERKKI_KAYTOSSA")) return "Nimimerkki on jo toisella käyttäjällä.";
+  if (m.includes("EI_OMISTAJA")) return "Nimimerkkikorin voi poistaa vain sen omistaja tai pääkäyttäjä.";
+  if (m.includes("KORI_LUKITTU")) return "Kori on lukittu: omistajan pitää sallia siirtyminen.";
+  if (m.includes("OMISTAJA_POISSA")) return "Korin omistaja ei ole sisällä.";
+  if (m.includes("PYYNTO_VANHENTUNUT")) return "Siirtopyyntö on jo vanhentunut.";
+  if (m.includes("VAHVISTUS_PUUTTUU")) return "Kirjoita vahvistukseksi: Siirry";
+  if (m.includes("MYYNTI_LIIAN_VANHA")) return "Yli 7 päivän vanhan myynnin voi perua vain pääkäyttäjä.";
+  if (m.includes("EI_OIKEUTTA")) return "Ei oikeutta: tuonnin voi poistaa tai palauttaa vain sen tehnyt käyttäjä tai pääkäyttäjä.";
+  if (m.includes("KORI_PUUTTUU")) return "Kori, johon rivi kuului, on poistettu, joten riviä ei voi palauttaa.";
+  if (m.includes("EI_LOYTYNYT")) return "Kohdetta ei löytynyt (joku muu on ehkä jo käsitellyt sen).";
+  return m;
+}
+// Kirjautuessa avatar siirtyy omaan (nimimerkin mukaiseen) koriin, kerran per selainistunto
+async function goHome() {
+  if (!meId || sessionStorage.getItem("kotiin") === meId || !me() || !carts.length) return;
+  sessionStorage.setItem("kotiin", meId);
+  const k = ownCart(); if (!k || me().cart_id === k.id) return;
+  const {error} = await db.rpc("move_avatar", {p_cart: k.id, p_force: false});
+  if (error) return say(error.message.includes("KORI_KAYTOSSA") ? `Oma koriisi "${k.name}" on toisen avatarin käytössä. Siirry siihen itse klikkaamalla korin ruutua.` : errText(error), 1);
+  await loadAvatars(); say(`Avatarisi on omassa korissasi "${k.name}".`);
+}
+// Pyytäjän puoli: odotetaan omistajan lupaa
+let waitHook = null, waitCancel = null;
+function waitApproval(reqId, cname, oname) {
+  return new Promise(res => {
+    $("wt").textContent = `Odotetaan, että ${oname} sallii siirtymisen koriin "${cname}"…`;
+    let done = false, iv; const t0 = Date.now();
+    const finish = (ok, msg, remote) => {
+      if (done) return; done = true; clearInterval(iv); waitHook = null; waitCancel = null;
+      if ($("dlg11").open) $("dlg11").close();
+      if (remote) db.rpc("cancel_move", {p_req: reqId});
+      if (msg) say(msg, !ok);
+      res(ok);
+    };
+    const check = async () => {
+      if (done) return;
+      const {data} = await db.from("move_requests").select("status").eq("id", reqId).maybeSingle();
+      if (data?.status === "approved") finish(true);
+      else if (data?.status === "denied") finish(false, `${oname} ei sallinut siirtymistä koriin "${cname}".`);
+      else if (data?.status === "expired" || Date.now() - t0 > 185000) finish(false, "Siirtopyyntö vanheni ilman vastausta.");
+    };
+    waitHook = check; waitCancel = () => finish(false, "Siirtopyyntö peruttu.", true);
+    iv = setInterval(check, 2500);
+    $("dlg11").showModal();
+  });
+}
+$("wc").onclick = () => waitCancel && waitCancel();
+$("dlg11").addEventListener("close", () => waitCancel && waitCancel());
+async function requestAccess(id) {
+  const k = carts.find(c => c.id === id), oname = ownerOf(id)?.label || "omistaja";
+  const {data, error} = await db.rpc("request_move", {p_cart: id});
+  if (error) { say(error.message.includes("OMISTAJA_POISSA") ? `Kori "${k?.name}" on käyttäjän ${oname} nimimerkkikori, eikä hän ole sisällä. Sinne voi siirtyä vasta kun hän on kirjautuneena ja sallii sen.` : errText(error), 1); return false; }
+  if (data.mode === "free") return true;
+  return waitApproval(data.id, k?.name, oname);
+}
+// Omistajan puoli: pyyntö-ikkuna
+let ownerQueue = [], ownerCur = null; const ownerSeen = new Set();
+function onOwnerRequests(list) {
+  for (const r of list) if (!ownerSeen.has(r.id)) { ownerSeen.add(r.id); ownerQueue.push(r); }
+  showNextOwner();
+}
+function showNextOwner() {
+  if (ownerCur || !ownerQueue.length) return;
+  ownerCur = ownerQueue.shift();
+  const k = carts.find(c => c.id === ownerCur.cart_id), rq = avatars.find(a => a.user_id === ownerCur.requester);
+  $("ot").textContent = `${rq?.label || "Joku"} haluaa siirtyä koriisi "${k?.name || ""}".`;
+  $("ow").value = ""; $("oy").disabled = true; $("dlg10").showModal(); $("ow").focus(); beep("Alert");
+}
+function closeOwner() { ownerCur = null; if ($("dlg10").open) $("dlg10").close(); showNextOwner(); }
+async function answerOwner(allow) {
+  const r = ownerCur; if (!r) return;
+  const {error} = await db.rpc("answer_move", {p_req: r.id, p_allow: allow, p_word: $("ow").value});
+  closeOwner();
+  if (error) return say(errText(error), 1);
+  say(allow ? "Siirtyminen sallittu." : "Siirtyminen estetty.");
+}
+$("ow").oninput = () => { $("oy").disabled = $("ow").value.trim().toLowerCase() !== "siirry"; };
+$("ow").onkeydown = e => { if (e.key === "Enter" && !$("oy").disabled) $("oy").click(); };
+$("oy").onclick = () => answerOwner(true);
+$("on").onclick = () => answerOwner(false);
+$("ol").onclick = () => { if ($("dlg10").open) $("dlg10").close(); };
+$("dlg10").addEventListener("close", () => { if (ownerCur) { ownerCur = null; showNextOwner(); } });
+function onMoveReq(p) {
+  const n = p.new || {};
+  if (n.owner === meId && p.eventType === "INSERT" && n.status === "pending") onOwnerRequests([n]);
+  if (n.owner === meId && p.eventType === "UPDATE" && n.status !== "pending" && ownerCur?.id === n.id) { closeOwner(); say("Siirtopyyntö peruttiin tai vanheni."); }
+  if (n.requester === meId && waitHook) waitHook();
+}
+// Läsnäolo: sykäys 45 s välein kertoo muille, että olet sisällä (ja palauttaa odottavat pyynnöt)
+let beatT = null, beatT0 = null;
+let beatN = 0;
+async function beat() {
+  if (!started) return;
+  try {
+    const {data, error} = await db.rpc("heartbeat2");
+    if (error || !data) return;
+    if (Array.isArray(data.req) && data.req.length) onOwnerRequests(data.req);
+    const now = Date.parse(data.now);
+    if (beatT0 === null && isFinite(now)) beatT0 = now;   // palvelimen kello sykäyksen alussa: sitä vanhemmat uloskirjaukset eivät koske tätä istuntoa
+    if (data.kick_at && beatT0 !== null && Date.parse(data.kick_at) > beatT0) return void kicked();
+    if (isAdmin) adminAlerts(Number(data.alerts) || 0, Number(data.last_alert) || 0);
+    if (++beatN % 5 === 0) flushUsage();
+  } catch {}
+}
+async function kicked() {
+  clearInterval(beatT);
+  try { sessionStorage.removeItem("kotiin"); await IDB.set("cards", null); } catch {}
+  await db.auth.signOut({scope: "local"});
+  $("lerr").textContent = "Pääkäyttäjä kirjasi sinut ulos. Voit kirjautua uudelleen.";
+}
+window.addEventListener("online", () => beat());
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") beat(); });
+function startBeat() { clearInterval(beatT); beat(); beatT = setInterval(beat, 45000); }
+async function tryMove(id, force) {
+  if (!me()) return openPicker();
+  if (me().cart_id === id) return;
+  let {error} = await db.rpc("move_avatar", {p_cart: id, p_force: !!force});
+  if (error && error.message.includes("KORI_LUKITTU")) {
+    if (!(await requestAccess(id))) return;
+    ({error} = await db.rpc("move_avatar", {p_cart: id, p_force: !!force}));
+  }
+  if (error) { if (error.message.includes("KORI_KAYTOSSA")) return askShare(id); return say(errText(error), 1); }
+  await loadAvatars();
+  say(`Avatarisi on nyt korin "${carts.find(k => k.id === id)?.name}" vieressä.`);
+}
+function askShare(id) {
+  pendingMove = id;
+  $("ak").textContent = avatars.filter(a => a.cart_id === id && a.user_id !== meId).map(a => (a.emoji || "🖼️") + " " + (a.label || "")).join(", ");
+  $("aw").value = ""; $("ay").disabled = true; $("dlg3").showModal(); $("aw").focus();
+}
+$("aw").oninput = () => { $("ay").disabled = $("aw").value.trim().toLowerCase() !== "siirry"; };
+$("aw").onkeydown = e => { if (e.key === "Enter" && !$("ay").disabled) $("ay").click(); };
+$("ay").onclick = () => { $("dlg3").close(); tryMove(pendingMove, true); };
+$("ap").onclick = () => { $("dlg3").close(); pendingMove = null; };
+// Vetäminen: oma avatar vedetään korin riville (klikkaus korin avatar-ruutuun toimii myös)
+$("side").addEventListener("dragstart", e => { if (!e.target.closest(".av.me")) return; e.dataTransfer.setData("text/plain", "avatar"); e.dataTransfer.effectAllowed = "move"; });
+$("side").addEventListener("dragover", e => { if (e.target.closest(".srow,.tile")) e.preventDefault(); });
+$("side").addEventListener("drop", e => { const r = e.target.closest(".srow,.tile"); if (!r) return; e.preventDefault(); tryMove(r.dataset.r); });
+
+// ---------- korin tunnusluvut, oma avatar-kuva ja väri ----------
+const DEFCOL = "#4cb8d6";
+const qtyOf = rows => rows.reduce((t, c) => t + c.quantity, 0);
+// Väri kertoo, kuinka paljon summa pyöristyi ylöspäin (summa sisältää 0.05 / rivi)
+function valClass(rows) {
+  if (!rows.length) return "";
+  const s = Math.round((rows.reduce((t, c) => t + c.quantity * num(c.price), 0) + 0.05 * rows.length) * 100);
+  const d = Math.ceil(s / 100) * 100 - s;
+  return d <= 10 ? "c1" : d <= 50 ? "c2" : d <= 85 ? "c3" : "c4";
+}
+function avHtml(a) { return a.image ? `<img src="${esc(a.image)}" alt="">` : esc(a.emoji); }
+$("avns").onclick = async () => {
+  if (!me()) return $("avnm").textContent = "Valitse ensin avatar.";
+  const {error} = await db.rpc("set_avatar_label", {p_label: $("avn").value});
+  if (error) return $("avnm").textContent = errText(error);
+  await loadAvatars(); $("avn").value = me()?.label || ""; $("avnm").textContent = "Tallennettu.";
+};
+$("avn").onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); $("avns").click(); } };
+$("avc").onchange = async () => {
+  const {error} = await db.rpc("set_avatar_color", {p_color: $("avc").value});
+  if (error) return say(error.message.includes("EI_AVATARIA") ? "Valitse ensin avatar, sitten väri." : error.message, 1);
+  await loadAvatars();
+};
+$("avf").onchange = async () => {
+  const f = $("avf").files[0]; if (!f) return;
+  try {
+    const url = URL.createObjectURL(f), img = new Image();
+    await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = url; });
+    const s = Math.min(img.width, img.height), cv = document.createElement("canvas");
+    cv.width = cv.height = 64;
+    cv.getContext("2d").drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, 64, 64);
+    URL.revokeObjectURL(url);
+    const {error} = await db.rpc("set_avatar_image", {p_image: cv.toDataURL("image/webp", 0.8)});
+    if (error) return say(error.message, 1);
+    $("avf").value = ""; $("dlg4").close(); await loadAvatars();
+  } catch (e) { say("Kuvan lataus epäonnistui.", 1); }
+};
+$("oh").onclick = () => $("dlg5").showModal();
+$("mm").addEventListener("click", e => { if (e.target.closest(".mmb button")) $("mm").open = false; });
+document.addEventListener("click", e => { if ($("mm").open && !e.target.closest?.("#mm")) $("mm").open = false; });
+
+// ---------- tilastot ----------
+async function soldSince(since) {
+  const out = [];
+  for (let f = 0; ; f += 1000) {
+    let q = db.from("sold_cards").select("name,quantity,price,sold_at,sold_by").order("id").range(f, f + 999);
+    if (since) q = q.gte("sold_at", since.toISOString());
+    const {data, error} = await q; if (error) throw error;
+    out.push(...data); if (data.length < 1000) break;
+  }
+  return out;
+}
+const eur = v => v.toLocaleString("fi-FI", {minimumFractionDigits: 2, maximumFractionDigits: 2}) + " €";
+async function loadStats() {
+  const p = Number($("stp").value), today = new Date(); today.setHours(0, 0, 0, 0);
+  const ago = n => { const x = new Date(today); x.setDate(x.getDate() - n); return x; };
+  const since = p ? ago(p - 1) : null, chartFrom = ago(13);
+  $("stm").textContent = "Ladataan…";
+  let rows;
+  try { rows = await soldSince(since && since > chartFrom ? chartFrom : since); }
+  catch (e) { $("stm").textContent = ""; $("stb").innerHTML = `<p class="er">${esc(errText(e))}</p>`; return; }
+  const inP = since ? rows.filter(r => new Date(r.sold_at) >= since) : rows;
+  const kpl = inP.reduce((t, r) => t + r.quantity, 0), sum = inP.reduce((t, r) => t + r.quantity * num(r.price), 0);
+  const tile = (h, v, sub = "") => `<div><div class="mu">${h}</div><div class="big">${v}</div>${sub ? `<div class="mu" style="font-size:.8rem">${sub}</div>` : ""}</div>`;
+  const main = cards.filter(isMain), inCart = cards.filter(c => c.cart_id);
+  const val2 = a => a.reduce((t, c) => t + c.quantity * num(c.price), 0), q2 = a => a.reduce((t, c) => t + c.quantity, 0);
+  // päiväkohtainen myynti, viimeiset 14 päivää
+  const days = []; for (let i = 13; i >= 0; i--) days.push({d: ago(i), kpl: 0, sum: 0});
+  for (const r of rows) { const t = new Date(r.sold_at); if (t < chartFrom) continue; const x = new Date(t); x.setHours(0, 0, 0, 0); const dd = days.find(o => o.d.getTime() === x.getTime()); if (dd) { dd.kpl += r.quantity; dd.sum += r.quantity * num(r.price); } }
+  const mx = Math.max(...days.map(o => o.sum), 0.01);
+  const dayRows = days.slice().reverse().map(o => { const lbl = o.d.toLocaleDateString("fi-FI", {weekday: "short", day: "numeric", month: "numeric"});
+    return `<tr title="${esc(lbl)}: ${o.kpl} kpl, ${esc(eur(o.sum))}"><td>${esc(lbl)}</td><td class="bw"><div class="bar" style="width:${(o.sum / mx * 100).toFixed(1)}%"></div></td><td class="n">${o.kpl} kpl</td><td class="n">${esc(eur(o.sum))}</td></tr>`; }).join("");
+  // eniten myydyt
+  const by = new Map(); for (const r of inP) { const o = by.get(r.name) || {kpl: 0, sum: 0}; o.kpl += r.quantity; o.sum += r.quantity * num(r.price); by.set(r.name, o); }
+  const top = [...by].sort((a, b) => b[1].kpl - a[1].kpl || b[1].sum - a[1].sum).slice(0, 10);
+  const topRows = top.map(([n, o], i) => `<tr><td class="n">${i + 1}.</td><td>${esc(n)}</td><td class="n">${o.kpl} kpl</td><td class="n">${esc(eur(o.sum))}</td></tr>`).join("") || '<tr><td class="mu">Ei myyntiä valitulla jaksolla.</td></tr>';
+  // käyttäjittäin (vain pääkäyttäjälle)
+  let userHtml = "";
+  if (isAdmin) {
+    const bu = new Map(); for (const r of inP) { const k = r.sold_by || ""; const o = bu.get(k) || {kpl: 0, sum: 0, n: 0}; o.kpl += r.quantity; o.sum += r.quantity * num(r.price); o.n++; bu.set(k, o); }
+    const nm = id => id ? (avatars.find(a => a.user_id === id)?.label || "tuntematon käyttäjä") : "ei tiedossa (vanhat myynnit)";
+    userHtml = `<h3 class="sg">Myynti käyttäjittäin <span class="mu" style="font-size:.8rem;font-weight:400">(näkyy vain pääkäyttäjälle)</span></h3><table><tbody>` +
+      ([...bu].sort((a, b) => b[1].sum - a[1].sum).map(([id, o]) => `<tr><td>${esc(nm(id))}</td><td class="n">${o.n} riviä</td><td class="n">${o.kpl} kpl</td><td class="n">${esc(eur(o.sum))}</td></tr>`).join("") || '<tr><td class="mu">Ei myyntiä.</td></tr>') + "</tbody></table>";
+  }
+  const pl = {1: "tänään", 7: "7 päivää", 30: "30 päivää", 0: "kaikki"}[p];
+  $("stb").innerHTML =
+    `<h3 class="sg">Myynti (${pl})</h3><div class="stt">${tile("Myyty", kpl + " kpl", inP.length + " riviä")}${tile("Myynti", esc(eur(sum)), "korttien hinnoilla, ilman korin pyöristyksiä")}${tile("Keskihinta", kpl ? esc(eur(sum / kpl)) : "–", "per kortti")}</div>` +
+    `<h3 class="sg">Varasto nyt</h3><div class="stt">${tile("Päälista", q2(main) + " kpl", `${main.length} riviä · ${esc(eur(val2(main)))}`)}${tile("Koreissa", q2(inCart) + " kpl", `${inCart.length} riviä · ${esc(eur(val2(inCart)))}`)}</div>` +
+    `<h3 class="sg">Myynti päivittäin (14 pv)</h3><div class="wrap"><table><tbody>${dayRows}</tbody></table></div>` +
+    `<h3 class="sg">Eniten myydyt (${pl})</h3><div class="wrap"><table><tbody>${topRows}</tbody></table></div>` + userHtml;
+  $("stm").textContent = `Päivitetty ${new Date().toLocaleTimeString("fi-FI", {hour: "2-digit", minute: "2-digit"})}`;
+}
+$("sto").onclick = () => { $("dlg16").showModal(); loadStats(); };
+$("stp").onchange = loadStats;
+$("stx2").onclick = () => $("dlg16").close();
+$("dlg16").addEventListener("close", () => $("q").focus());
+$("ox").onclick = () => $("dlg5").close();
+
+
+// ---------- asetusdialogi ----------
+function openSettings() {
+  $("s_img").value = S.img || "normal"; $("s_theme").value = S.theme; $("s_fs").value = S.fs; $("s_qty").value = S.qty;
+  for (const k of ["sAdd", "sSell", "sAlert"]) $("s_" + k).checked = !!S[k];
+  $("s_vol").value = S.vol; $("s_fmode").value = S.fmode; $("sts").textContent = "";
+  const opts = '<option value="">oletus</option><option value="-">ei mitään</option>' + carts.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("");
+  $("s_fk").innerHTML = FK.map(k => `<label>${k} <select data-fk="${k}">${opts}</select></label>`).join("");
+  for (const sel of document.querySelectorAll("[data-fk]")) sel.value = S.fmap?.[sel.dataset.fk] || "";
+  const on = new Set(cols());
+  $("s_cols").innerHTML = COLS_ALL.map(k => `<label class="ck"><input type="checkbox" data-col="${k}"${on.has(k) ? " checked" : ""}${k === "name" ? " disabled" : ""}> ${k}</label>`).join("");
+  $("dlg12").showModal();
+}
+function readSettings() {
+  S.theme = $("s_theme").value; S.fs = $("s_fs").value; S.img = $("s_img").value;
+  S.qty = Math.max(1, Math.min(999, parseInt($("s_qty").value) || 1));
+  for (const k of ["sAdd", "sSell", "sAlert"]) S[k] = $("s_" + k).checked;
+  S.vol = Number($("s_vol").value) || 50; S.fmode = $("s_fmode").value;
+  S.fmap = {}; for (const sel of document.querySelectorAll("[data-fk]")) if (sel.value) S.fmap[sel.dataset.fk] = sel.value;
+  const cs = [...document.querySelectorAll("[data-col]")].filter(c => c.checked || c.dataset.col === "name").map(c => c.dataset.col);
+  S.cols = cs.length > 1 ? cs : null;
+  applySettings(); drawHeads(); refresh(); renderSide(); persistSettings();
+}
+$("st").onclick = openSettings;
+$("stx").onclick = () => $("dlg12").close();
+$("dlg12").addEventListener("close", () => $("q").focus());
+$("dlg12").addEventListener("change", e => { if (e.target.id !== "s_test") readSettings(); });
+$("dlg12").addEventListener("input", e => { if (e.target.id === "s_vol") readSettings(); });
+$("s_test").onclick = () => { const v = {sAdd: S.sAdd, sSell: S.sSell, sAlert: S.sAlert}; S.sAdd = S.sSell = S.sAlert = true; beep("Add"); setTimeout(() => beep("Sell"), 400); setTimeout(() => { beep("Alert"); Object.assign(S, v); }, 900); };
+$("s_colreset").onclick = () => { S.cols = null; S.colw = {}; applySettings(); drawHeads(); refresh(); persistSettings(); openSettings(); };
+
+
+// ---------- tuontinäkymä: aikaleima, CSV:n nimi ja location-nimet ----------
+const impItem = (i, sm) => {
+  const locs = i.locations || [];
+  const lh = locs.length
+    ? `<details><summary>Location-nimet (${locs.length})</summary><div class="ll">${locs.map(l => `${esc(l.name || "(tyhjä)")} <span class="mu">×${l.rows}</span>`).join(" · ")}</div></details>`
+    : '<span class="mu">ei location-nimiä</span>';
+  const rm = i.removed_at ? `<span class="er">poistettu (${esc(i.removed_rows)} riviä)</span>` : "";
+  const canDel = isAdmin || (i.by_id && i.by_id === meId);
+  if (sm) {
+    const ts = new Date(i.imported_at).toLocaleString("fi-FI", {day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit"});
+    const lh2 = locs.length ? `<details><summary>Location (${locs.length})</summary><div class="ll">${locs.map(l => `${esc(l.name || "(tyhjä)")} <span class="mu">×${l.rows}</span>`).join(" · ")}</div></details>` : "";
+    return `<div class="imp sm"><div class="row"><b>${esc(ts)}</b><span class="fn" title="${esc(i.filename)}">${esc(i.filename)}</span><span class="mu">${esc(i.row_count)} riv.${i.by ? " · " + esc(i.by) : ""}</span>${rm}${lh2}${canDel ? `<button class="g" data-di="${esc(i.id)}">Poista…</button>` : ""}</div></div>`;
+  }
+  return `<div class="imp"><div class="row"><b>${esc(new Date(i.imported_at).toLocaleString("fi-FI"))}</b><span>${esc(i.filename)}</span><span class="mu">${esc(i.row_count)} riviä${i.by ? " · " + esc(i.by) : ""}</span>${rm}${canDel ? `<button class="g sp" data-di="${esc(i.id)}">Poista tuonti…</button>` : ""}</div>${lh}</div>`;
+};
+async function loadImpView() {
+  const {data, error} = await db.rpc("import_overview", {p_limit: 3});
+  if (error) return;
+  $("il").innerHTML = (data || []).map(i => impItem(i, true)).join("") || '<p class="mu" style="margin:6px 0 0">Ei vielä tuonteja.</p>';
+}
+let ivT; const impViewLater = () => { clearTimeout(ivT); ivT = setTimeout(loadImpView, 1500); };
+let impAll = [];
+function drawImpAll() {
+  const t = $("iaf").value.trim().toLowerCase();
+  const list = t ? impAll.filter(i => [i.filename, i.by, ...(i.locations || []).map(l => l.name)].some(x => String(x || "").toLowerCase().includes(t))) : impAll;
+  $("ial").innerHTML = list.map(i => impItem(i)).join("") || '<p class="mu">Ei osumia.</p>';
+  $("ias").textContent = `${list.length} / ${impAll.length} tuontia`;
+}
+$("ia").onclick = async () => {
+  $("iaf").value = ""; $("ial").innerHTML = '<p class="mu">Haetaan…</p>'; $("dlg13").showModal();
+  const {data, error} = await db.rpc("import_overview", {p_limit: null});
+  if (error) { $("ial").innerHTML = `<p class="er">${esc(error.message)}</p>`; return; }
+  impAll = data || []; drawImpAll();
+};
+$("iaf").oninput = drawImpAll;
+// Valitun tuonnin poisto: poistetaan jäljellä olevat rivit päälistalta (myydyt, viedyt ja korissa olevat jäävät)
+async function deleteImport(id) {
+  const {data: u, error} = await db.rpc("import_usage", {p_import: id});
+  if (error) return say(errText(error), 1);
+  const li = [`<li>Poistetaan päälistalta: <b>${esc(u.main_rows)} riviä (${esc(u.main_qty)} kpl)</b></li>`];
+  if (u.sold_rows) li.push(`<li>Jo myyty: ${esc(u.sold_rows)} riviä (${esc(u.sold_qty)} kpl). Ne jäävät myyntihistoriaan.</li>`);
+  if (u.exported_rows) li.push(`<li>Jo viety: ${esc(u.exported_rows)} riviä (${esc(u.exported_qty)} kpl). Ne jäävät vientihistoriaan.</li>`);
+  if (u.cart_rows) li.push(`<li>Koreissa: ${esc(u.cart_rows)} riviä (${esc(u.cart_qty)} kpl). Näitä ei poisteta nyt; voit poistaa ne myöhemmin, kun ne on myyty tai palautettu päälistalle.</li>`);
+  const html = `<p><b>${esc(u.filename)}</b><br>Tuotu ${esc(new Date(u.imported_at).toLocaleString("fi-FI"))}, ${esc(u.row_count)} riviä.</p><ul>${li.join("")}</ul>` +
+    (u.main_rows ? `<p class="mu">Poistetut rivit säilyvät Roskakorissa 30 päivää, ja ne voi palauttaa sieltä. Tapahtuma jää Historiaan.</p>` : `<p class="mu">Päälistalla ei ole enää tämän tuonnin rivejä.</p>`);
+  const k = await choose("Poista tuonti", html, u.main_rows ? [["ok", `Poista ${u.main_rows} riviä`, ""], ["no", "Peruuta", "g"]] : [["no", "Sulje", "g"]]);
+  if (k !== "ok") return;
+  ownImports.add(id);
+  let rows = 0, qty = 0, r = null;
+  do {
+    const res = await db.rpc("delete_import", {p_import: id, p_limit: 2000});
+    if (res.error) { dropWhere(c => c.import_id === id && !c.cart_id); refresh(); impViewLater(); return say(errText(res.error) + ` (poistettu ehti ${rows} riviä; voit yrittää uudestaan)`, 1); }
+    r = res.data; rows += r.removed_rows; qty += r.removed_qty;
+    say(`Poistetaan tuontia… ${rows} / ${u.main_rows} riviä`);
+  } while (!r.done);
+  dropWhere(c => c.import_id === id && !c.cart_id); refresh();
+  say(`Tuonti "${u.filename}": ${rows} riviä (${qty} kpl) poistettu päälistalta.` + (r.cart_rows ? ` Koreissa jäi ${r.cart_rows} riviä.` : "") + (r.sold_rows ? ` Myyntihistoria säilyi (${r.sold_rows} riviä).` : "") + " Palautus: Roskakori.");
+  impViewLater();
+  if ($("dlg13").open) { const a = await db.rpc("import_overview", {p_limit: null}); if (!a.error) { impAll = a.data || []; drawImpAll(); } }
+}
+$("il").onclick = e => { const b = e.target.closest("[data-di]"); if (b) deleteImport(Number(b.dataset.di)); };
+$("ial").onclick = e => { const b = e.target.closest("[data-di]"); if (b) deleteImport(Number(b.dataset.di)); };
+
+$("iax").onclick = () => $("dlg13").close();
+$("dlg13").addEventListener("close", () => $("q").focus());
+
+// ---------- CSV-tuonti ----------
+function parseCSV(text) {
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  const first = text.split(/\r?\n/, 1)[0];
+  const d = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+  parseCSV.delim = d;
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === d) { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); f = ""; rows.push(row); row = []; }
+    else f += c;
+  }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim() !== ""));
+}
+
+$("f").onchange = async () => {
+  const file = $("f").files[0]; pending = null; $("imp").disabled = true; $("ck").disabled = !lastFile;
+  if (!file) return;
+  try {
+    const rows = parseCSV(await file.text());
+    const head = rows.shift().map(h => h.trim());
+    for (const c of ["name", "quantity", "price"]) if (!head.includes(c)) throw new Error(`Sarake "${c}" puuttuu`);
+    const keep = head.map((h, i) => [h, i]).filter(([h]) => h && !POISTA.includes(h));
+    const sameAsHead = r => r.length === head.length && r.every((v, i) => v.trim() === head[i]);
+    const raw = rows.filter(r => !sameAsHead(r));
+    const objs = raw.map(r => Object.fromEntries(keep.map(([h, i]) => [h, (r[i] ?? "").trim()])));
+    pending = {name: file.name, cols: keep.map(k => k[0]), rows: objs, raw, head};
+    $("isum").textContent = `${file.name}: ${objs.length} riviä, ${keep.length} saraketta (poistetaan ${head.length - keep.length}). Rivit, joiden quantity on 0, ohitetaan.`;
+    $("imp").disabled = false; $("ck").disabled = false;
+  } catch (e) { $("isum").innerHTML = `<span class="er">${esc(e.message)}</span>`; }
+};
+
+// ---------- tiedoston tarkistus: mitkä rivit ovat tietokannassa, mitkä puuttuvat ----------
+async function fetchAll(table, cols, ord = "id") {
+  const out = [];
+  for (let from = 0; ; from += 1000) {
+    const {data, error} = await db.from(table).select(cols).order(ord).range(from, from + 999);
+    if (error) throw error;
+    out.push(...data);
+    if (data.length < 1000) break;
+  }
+  return out;
+}
+let missing = [], ckFile = null;
+// Vertailu tehdään määrinä: kuinka monta kpl kutakin riviä (kaikki sarakkeet paitsi quantity) tiedostossa on
+// verrattuna siihen, mitä tietokannasta löytyy yhteensä (päälista + korit + myydyt + viedyt).
+async function runCheck() {
+  const p = pending || lastFile; if (!p) return say("Valitse ensin tiedosto.", 1);
+  ckFile = p; missing = [];
+  $("kb").textContent = "Tarkistetaan…"; $("ko").innerHTML = ""; $("kh").innerHTML = ""; $("kt").innerHTML = "";
+  if (!$("dlg7").open) $("dlg7").showModal();
+  try {
+    const [sold, exp, imps] = await Promise.all([fetchAll("sold_cards", "id,name,quantity,price,data"),
+      fetchAll("exported_cards", "id,name,quantity,price,data"),
+      db.from("imports").select("id,filename,row_count,imported_at").order("id", {ascending: false}).limit(6)]);
+    const ks = p.cols.filter(k => k !== "quantity");
+    const kc = c => ks.map(k => k === "name" ? (c.name || "") : k === "price" ? np(c.price) : (c.data?.[k] ?? "")).join("\u0001");
+    const kr = r => ks.map(k => k === "price" ? np(r.price) : (r[k] ?? "")).join("\u0001");
+    const have = new Map(), add = list => { for (const c of list) { const k = kc(c); have.set(k, (have.get(k) || 0) + num(c.quantity)); } };
+    add(cards); add(sold); add(exp);
+    let fileQty = 0, foundQty = 0;
+    p.rows.forEach((r, i) => {
+      const q = parseFloat(String(r.quantity).replace(",", ".")) || 0; if (q <= 0) return;
+      const k = kr(r), left = have.get(k) || 0, take = Math.min(q, left);
+      have.set(k, left - take); fileQty += q; foundQty += take;
+      if (q - take > 0) missing.push({i, qty: q - take});
+    });
+    const mq = missing.reduce((s, m) => s + m.qty, 0);
+    const il = (imps.data || []).map(i => `<li>${esc(i.filename)}: ${i.row_count} riviä tallennettu (${esc(new Date(i.imported_at).toLocaleString("fi-FI"))})</li>`).join("");
+    $("kb").innerHTML = `<p><b>${esc(p.name)}</b>: ${p.rows.length} riviä, ${fileQty} kpl.<br>` +
+      `Tietokannasta löytyi ${foundQty} kpl (päälista, korit, myydyt ja viedyt yhteensä).<br>` +
+      (missing.length ? `<span class="er">Puuttuu ${missing.length} riviä, ${mq} kpl.</span>` : `<b>Kaikki rivit löytyvät. Mitään ei puutu.</b>`) + `</p>` +
+      `<details><summary class="mu">Viimeisimmät tuonnit (rivimäärä kertoo, jäikö tuonti kesken)</summary><ul>${il || "<li>Ei tuonteja</li>"}</ul></details>`;
+    if (missing.length) {
+      const cs = cols();
+      $("kh").innerHTML = "<tr><th>puuttuva kpl</th>" + cs.map(c => `<th>${esc(c)}</th>`).join("") + "</tr>";
+      $("kt").innerHTML = missing.slice(0, 100).map(m => `<tr><td class="n">${m.qty}</td>` +
+        cs.map(k => `<td${numCol(k)}>${esc(p.rows[m.i][k] ?? "")}</td>`).join("") + "</tr>").join("") +
+        (missing.length > 100 ? `<tr><td colspan="${cs.length + 1}" class="mu">…ja ${missing.length - 100} muuta (kaikki mukana latauksessa)</td></tr>` : "");
+      $("ko").innerHTML = '<button id="kd">Lataa puuttuvat CSV-tiedostona</button><button class="g" id="ki">Tuo puuttuvat tietokantaan</button>';
+    }
+  } catch (e) { $("kb").innerHTML = `<span class="er">Tarkistus epäonnistui: ${esc(e.message)}</span>`; }
+}
+$("ck").onclick = runCheck;
+$("kx").onclick = () => $("dlg7").close();
+$("ko").onclick = async e => {
+  const b = e.target.closest("button"); if (!b || !ckFile || !missing.length) return;
+  const p = ckFile, qi = p.head.indexOf("quantity");
+  if (b.id === "kd") {
+    const d = parseCSV.delim || ",";
+    const q = v => { v = String(v ?? ""); return v.includes(d) || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const rows = missing.map(m => { const r = p.raw[m.i].slice(); r[qi] = String(m.qty); return r; });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([[p.head, ...rows].map(r => r.map(q).join(d)).join("\n") + "\n"], {type: "text/csv;charset=utf-8"}));
+    a.download = "puuttuvat_" + p.name; a.click(); URL.revokeObjectURL(a.href);
+  } else if (b.id === "ki") {
+    const rows = missing.map(m => ({...p.rows[m.i], quantity: String(m.qty)}));
+    const pf2 = priceFlags(rows, p.cols);
+    if (pf2.length && !confirm(`Tarkista hinnat: ${pf2.length} rivillä hinta on tasan 1000 tai alle 0.25:\n\n` +
+      pf2.slice(0, 8).map(f => `${rows[f.i].name}: ${f.items.join(", ")}`).join("\n") + (pf2.length > 8 ? `\n…ja ${pf2.length - 8} muuta` : "") +
+      "\n\nOnko hinnoittelu varmasti pyöristetty oikein? Jatketaanko tuontiin?")) return;
+    if (!confirm(`Tuodaan ${rows.length} puuttuvaa riviä tietokantaan?`)) return;
+    b.disabled = true; let id = null; const N = 1000;
+    try {
+      for (let i = 0; i < rows.length; i += N) {
+        $("kb").innerHTML = `Tuodaan… ${Math.min(i + N, rows.length)} / ${rows.length}`;
+        const {data, error} = await db.rpc("import_cards", {p_file: p.name + " (puuttuvat)", p_cols: p.cols, p_rows: rows.slice(i, i + N), p_import: id});
+        if (error) throw error; id = data; ownImports.add(id);
+      }
+      if (id) await loadImport(id);
+      impViewLater();
+      await runCheck();   // tarkistetaan uudelleen: pitäisi näyttää ettei mitään puutu
+    } catch (err) { $("kb").innerHTML = `<span class="er">Tuonti keskeytyi: ${esc(err.message)}. Aja tarkistus uudelleen, niin näet mitä vielä puuttuu.</span>`; b.disabled = false; }
+  }
+};
+
+// ---------- varmuuskopio: kaikki rivit (päälista, korit, myydyt, viedyt) yhteen CSV-tiedostoon ----------
+$("bk").onclick = async () => {
+  $("bk").disabled = true; say("Haetaan kaikki rivit…");
+  try {
+    const [c, s, x] = await Promise.all([
+      fetchAll("cards", "id,name,quantity,price,data,cart_id,import_id"),
+      fetchAll("sold_cards", "id,name,quantity,price,data,cart_name,import_id,sold_at"),
+      fetchAll("exported_cards", "id,name,quantity,price,data,import_id,exported_at")]);
+    const rows = [
+      ...c.map(r => ({src: r.cart_id ? "kori" : "paalista", imp: r.import_id, extra: r.cart_id || "", r})),
+      ...s.map(r => ({src: "myyty", imp: r.import_id, extra: r.cart_name || "", r, t: r.sold_at})),
+      ...x.map(r => ({src: "viety", imp: r.import_id, extra: "", r, t: r.exported_at}))];
+    const more = new Set();
+    for (const o of rows) for (const k of Object.keys(o.r.data || {})) if (!VIENTI.includes(k)) more.add(k);
+    const cols = [...VIENTI, ...more];
+    const q = v => { v = String(v ?? ""); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+    const head = ["src", "import_id", "kori", "aika", ...cols];
+    const lines = [head.join(","), ...rows.map(o => [o.src, o.imp, o.extra, o.t || "",
+      ...cols.map(k => k === "name" || k === "quantity" || k === "price" ? o.r[k] : o.r.data?.[k])].map(q).join(","))];
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], {type: "text/csv;charset=utf-8"}));
+    a.download = `varmuuskopio_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    say(`Varmuuskopio ladattu: ${c.length} riviä päälistalla ja koreissa, ${s.length} myytyä, ${x.length} viety (${a.download}).`);
+  } catch (e) { say("Varmuuskopio epäonnistui: " + e.message, 1); }
+  $("bk").disabled = false;
+};
+
+// ---------- myyntiraportti (pääkäyttäjä) ----------
+let rpRows = [], rpRange = null, rpTable = null;
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const fromYmd = t => { const [y, m, d] = t.split("-").map(Number); return new Date(y, m - 1, d); };
+const isoWeek = d => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - day);
+  const y0 = new Date(Date.UTC(x.getUTCFullYear(), 0, 1)); return [x.getUTCFullYear(), Math.ceil(((x - y0) / 864e5 + 1) / 7)]; };
+const sellerName = id => !id || id === "-" ? "ei tiedossa (vanhat myynnit)" : avatars.find(a => a.user_id === id)?.label || "tuntematon käyttäjä";
+const soldKind = r => r.data?._manual ? (r.data._ei_irto ? "e" : "m") : "l";
+const KINDS = [["l", "Listalta löydetyt"], ["m", "Käsin lisätyt"], ["e", "Ei irtokortti"]];
+function rpSetRange(q) {
+  const t = new Date(); t.setHours(0, 0, 0, 0); let f = new Date(t), e = new Date(t);
+  if (q === "7" || q === "30") f.setDate(f.getDate() - Number(q) + 1);
+  else if (q === "m") f = new Date(t.getFullYear(), t.getMonth(), 1);
+  else if (q === "pm") { f = new Date(t.getFullYear(), t.getMonth() - 1, 1); e = new Date(t.getFullYear(), t.getMonth(), 0); }
+  else if (q === "y") f = new Date(t.getFullYear(), 0, 1);
+  $("rpd").value = "";
+  if (q === "all") { $("rpf").value = ""; $("rpt").value = ""; } else { $("rpf").value = ymd(f); $("rpt").value = ymd(e); }
+  rpLoad();
+}
+async function rpLoad() {
+  const f = $("rpf").value, t = $("rpt").value;
+  const from = f ? fromYmd(f) : null, to = t ? fromYmd(t) : null; if (to) to.setDate(to.getDate() + 1);
+  $("rps").textContent = "Haetaan…";
+  const out = [];
+  try {
+    for (let i = 0; ; i += 1000) {
+      let q = db.from("sold_cards").select("id,name,quantity,price,data,cart_name,sold_at,sold_by").order("id").range(i, i + 999);
+      if (from) q = q.gte("sold_at", from.toISOString());
+      if (to) q = q.lt("sold_at", to.toISOString());
+      const {data, error} = await q; if (error) throw error;
+      out.push(...data); if (data.length < 1000) break;
+    }
+  } catch (e) { $("rps").textContent = errText(e); return; }
+  rpRows = out; rpRange = [f, t];
+  const names = [...new Set(out.map(r => r.cart_name || "(nimetön)"))].sort((a, b) => a.localeCompare(b, "fi")), cur = $("rpk").value;
+  if (cur && !names.includes(cur)) names.unshift(cur);
+  $("rpk").innerHTML = '<option value="">Kaikki korit</option>' + names.map(n => `<option>${esc(n)}</option>`).join(""); $("rpk").value = cur;
+  const cu = $("rpu").value, us = [...new Set(out.map(r => r.sold_by || "-"))].sort((a, b) => sellerName(a).localeCompare(sellerName(b), "fi"));
+  if (cu && !us.includes(cu)) us.unshift(cu);
+  $("rpu").innerHTML = '<option value="">Kaikki käyttäjät</option>' + us.map(u => `<option value="${esc(u)}">${esc(sellerName(u))}</option>`).join(""); $("rpu").value = cu;
+  rpDraw();
+}
+function rpDraw() {
+  const g = document.querySelector('input[name="rpg"]:checked')?.value || "d";
+  const ks = KINDS.filter(([k]) => $("rp_" + k).checked), kset = new Set(ks.map(k => k[0])), cart = $("rpk").value, usr = $("rpu").value;
+  const rows = rpRows.filter(r => kset.has(soldKind(r)) && (!cart || (r.cart_name || "(nimetön)") === cart) && (!usr || (r.sold_by || "-") === usr));
+  const groups = new Map();
+  for (const r of rows) {
+    const d = new Date(r.sold_at); let key, label;
+    if (g === "d") { key = ymd(d); label = d.toLocaleDateString("fi-FI", {weekday: "short", day: "numeric", month: "numeric", year: "numeric"}); }
+    else if (g === "w") { const [y, w] = isoWeek(d); key = `${y}-${String(w).padStart(2, "0")}`; label = `vk ${w} / ${y}`; }
+    else if (g === "m") { key = ymd(d).slice(0, 7); label = d.toLocaleDateString("fi-FI", {month: "long", year: "numeric"}); }
+    else if (g === "u") { key = r.sold_by || "-"; label = sellerName(key); }
+    else { key = label = r.cart_name || "(nimetön)"; }
+    const o = groups.get(key) || groups.set(key, {label, n: 0, sum: 0, l: [0, 0], m: [0, 0], e: [0, 0]}).get(key);
+    const v = r.quantity * num(r.price), k = soldKind(r); o[k][0] += r.quantity; o[k][1] += v; o.n += r.quantity; o.sum += v;
+  }
+  const list = [...groups].sort((a, b) => g === "c" || g === "u" ? b[1].sum - a[1].sum : a[0] < b[0] ? 1 : -1).map(x => x[1]);
+  const tot = {label: "Yhteensä", n: 0, sum: 0, l: [0, 0], m: [0, 0], e: [0, 0]};
+  for (const o of list) { tot.n += o.n; tot.sum += o.sum; for (const [k] of KINDS) { tot[k][0] += o[k][0]; tot[k][1] += o[k][1]; } }
+  const first = {d: "Päivä", w: "Viikko", m: "Kuukausi", c: "Kori", u: "Myyjä"}[g];
+  $("rph").innerHTML = `<tr><th>${first}</th>${ks.map(([, n]) => `<th class="n">${n} kpl</th><th class="n">${n} €</th>`).join("")}<th class="n">Yhteensä kpl</th><th class="n">Yhteensä €</th></tr>`;
+  const tr = (o, b) => `<tr>${b ? "<td><b>" + esc(o.label) + "</b></td>" : "<td>" + esc(o.label) + "</td>"}${ks.map(([k]) => `<td class="n">${o[k][0]}</td><td class="n">${o[k][1].toFixed(2)}</td>`).join("")}<td class="n"><b>${o.n}</b></td><td class="n"><b>${o.sum.toFixed(2)}</b></td></tr>`;
+  $("rpb").innerHTML = list.map(o => tr(o)).join("") || `<tr><td class="mu" colspan="${3 + ks.length * 2}">Ei myyntiä valituilla rajauksilla.</td></tr>`;
+  $("rpft").innerHTML = list.length ? tr(tot, true) : "";
+  const [f, t] = rpRange || ["", ""];
+  const fi = x => x ? fromYmd(x).toLocaleDateString("fi-FI") : "";
+  $("rps").textContent = `${!f && !t ? "Kaikki myynnit" : f === t ? fi(f) : `${fi(f) || "alusta"} – ${fi(t) || "tähän päivään"}`}${cart ? `, kori ${cart}` : ""}${usr ? `, myyjä ${sellerName(usr)}` : ""}: ${rows.length} riviä, ${tot.n} kpl, ${tot.sum.toFixed(2)} €. Summat korttien hinnoilla ilman korin pyöristyksiä.`;
+  rpTable = {head: [first, ...ks.flatMap(([, n]) => [n + " kpl", n + " €"]), "Yhteensä kpl", "Yhteensä €"],
+    rows: [...list, ...(list.length ? [tot] : [])].map(o => [o.label, ...ks.flatMap(([k]) => [o[k][0], o[k][1].toFixed(2).replace(".", ",")]), o.n, o.sum.toFixed(2).replace(".", ",")])};
+}
+$("rp").onclick = () => { $("dlg18").showModal(); if (!$("rpf").value && !$("rpt").value && !rpRange) rpSetRange("30"); else rpLoad(); };
+$("rpx").onclick = () => $("dlg18").close();
+$("dlg18").addEventListener("close", () => $("q").focus());
+$("dlg18").addEventListener("click", e => { const b = e.target.closest?.("[data-rq]"); if (b) rpSetRange(b.dataset.rq); });
+$("rpf").onchange = $("rpt").onchange = () => { $("rpd").value = ""; rpLoad(); };
+$("rpd").onchange = () => { if ($("rpd").value) { $("rpf").value = $("rpt").value = $("rpd").value; rpLoad(); } };
+for (const id of ["rp_l", "rp_m", "rp_e", "rpk", "rpu"]) $(id).onchange = rpDraw;
+$("dlg18").addEventListener("change", e => { if (e.target.name === "rpg") rpDraw(); });
+$("rpc").onclick = () => {
+  if (!rpTable) return;
+  const csv = [rpTable.head, ...rpTable.rows].map(r => r.map(v => { v = String(v); return /[";\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }).join(";")).join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv;charset=utf-8"}));
+  a.download = `myyntiraportti_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+};
+
+// ---------- hintapäivitys: päälista ulos, hinnoitellut hinnat takaisin ----------
+const csvQ = v => { v = String(v ?? ""); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const cget = (c, k) => k === "name" || k === "quantity" || k === "price" ? c[k] : c.data?.[k];
+const HP_SKIP = new Set(["price", "oldPrice", "quantity", "listedAt", "countryEdition", ...POISTA]);
+let hpPlan = null;
+$("hp").onclick = () => { $("hpr").innerHTML = ""; $("hpo").innerHTML = ""; $("hpf").value = ""; hpPlan = null; $("dlg17").showModal(); };
+$("hpx").onclick = () => $("dlg17").close();
+$("hpd").onclick = () => {
+  const main = cards.filter(isMain);
+  const more = new Set(); for (const c of main) for (const k of Object.keys(c.data || {})) if (!VIENTI.includes(k) && !k.startsWith("_")) more.add(k);
+  const cs = [...VIENTI, ...more];
+  const csv = [cs.join(","), ...main.map(c => cs.map(k => csvQ(cget(c, k))).join(","))].join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = `paalista_hinnoitteluun_${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+  say(`Päälista ladattu: ${main.length} riviä (${a.download}).`);
+};
+function hpAnalyze(name, rows) {
+  const head = rows.shift().map(h => h.trim());
+  if (!head.includes("price")) throw new Error('Tiedostosta puuttuu sarake "price".');
+  // Tunnistukseen käytetään vain sarakkeita, jotka meillä on tallessa: ylimääräiset sarakkeet (erikieliset nimet, countryEdition ym.) ohitetaan
+  const stored = new Set(["name"]); for (const c of cards) if (isMain(c)) for (const k of Object.keys(c.data || {})) stored.add(k);
+  const keyCols = head.filter(h => h && !HP_SKIP.has(h) && stored.has(h));
+  if (!keyCols.includes("name")) throw new Error('Tiedostosta puuttuu sarake "name".');
+  const norm = v => String(v ?? "").trim();
+  const keyOf = get => keyCols.map(k => norm(get(k))).join("\u0001");
+  const byKey = new Map();
+  for (const c of cards.filter(isMain)) { const k = keyOf(f => cget(c, f)); (byKey.get(k) || byKey.set(k, []).get(k)).push(c); }
+  const hasOld = head.includes("oldPrice"), pi = head.indexOf("price"), oi = head.indexOf("oldPrice");
+  const ch = new Map(), seen = new Set(); let unmatched = 0, noPrice = 0, same = 0, total = 0;
+  const unm = [];
+  for (const r of rows) {
+    if (r.length === head.length && r.every((v, i) => v.trim() === head[i])) continue;
+    total++;
+    const pr = String(r[pi] ?? "").trim().replace(",", "."), p = Number(pr);
+    if (pr === "" || !isFinite(p) || p < 0) { noPrice++; continue; }
+    const k = keyOf(h => r[head.indexOf(h)]); const list = byKey.get(k);
+    if (!list) { unmatched++; if (unm.length < 10) unm.push(norm(r[head.indexOf("name")])); continue; }
+    seen.add(k);
+    for (const c of list) {
+      if (Math.abs(num(c.price) - p) < 0.0005) { ch.delete(c.id); same++; continue; }
+      const o = {id: c.id, price: p, from: num(c.price), name: c.name, set: c.data?.setCode || ""};
+      if (hasOld) o.old = norm(r[oi]);
+      o.susp = (o.from > 0 && (p >= o.from * 3 || p <= o.from / 3)) || !!priceIssue(String(p));
+      ch.set(c.id, o);
+    }
+  }
+  const missingMain = [...byKey].filter(([k]) => !seen.has(k)).reduce((t, [, l]) => t + l.length, 0);
+  return {name, total, changes: [...ch.values()], unmatched, unm, noPrice, same, missingMain, hasOld};
+}
+function hpRender(P) {
+  const sus = P.changes.filter(o => o.susp), up = P.changes.filter(o => o.price > o.from).length;
+  const row = o => `<tr><td>${esc(o.name)}</td><td>${esc(o.set)}</td><td class="n">${o.from.toFixed(2)}</td><td class="n"><b>${o.price.toFixed(2)}</b></td><td class="n">${o.from > 0 ? (o.price >= o.from ? "+" : "") + Math.round((o.price / o.from - 1) * 100) + " %" : "–"}</td></tr>`;
+  const tbl = (h, list) => list.length ? `<h3 class="sg">${h}</h3><div class="wrap"><table><thead><tr><th>Kortti</th><th>Setti</th><th>Vanha €</th><th>Uusi €</th><th>Muutos</th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : "";
+  const big = P.changes.filter(o => !o.susp).sort((a, b) => Math.abs(b.price - b.from) - Math.abs(a.price - a.from)).slice(0, 15);
+  $("hpr").innerHTML = `<p><b>${esc(P.name)}</b>: ${P.total} riviä tiedostossa.</p><ul>` +
+    `<li><b>${P.changes.length}</b> päälistan riviä saa uuden hinnan (${up} nousee, ${P.changes.length - up} laskee).</li>` +
+    `<li>${P.same} riviä: hinta ennallaan.</li>` +
+    (P.unmatched ? `<li class="er">${P.unmatched} tiedoston riviä ei löytynyt päälistalta (myyty, koriin siirretty tai rivin tiedot muuttuneet)${P.unm.length ? ": " + esc(P.unm.join(", ")) + (P.unmatched > P.unm.length ? "…" : "") : ""}.</li>` : "") +
+    (P.noPrice ? `<li class="er">${P.noPrice} riviltä puuttuu hinta: ne ohitetaan.</li>` : "") +
+    (P.missingMain ? `<li>${P.missingMain} päälistan riviä puuttui tiedostosta: niiden hinnat säilyvät.</li>` : "") +
+    (sus.length ? `<li class="er">${sus.length} epäilyttävää muutosta (hinta yli kolminkertaistuu tai putoaa alle kolmasosaan, tai uusi hinta on 0 / alle 0,25 €).</li>` : "") + "</ul>" +
+    tbl(`Epäilyttävät muutokset (${sus.length})`, sus.slice(0, 50)) + tbl("Suurimmat muut muutokset", big);
+  const b = [];
+  if (P.changes.length) b.push(`<button data-hp="all">Päivitä kaikki (${P.changes.length})</button>`);
+  if (sus.length && P.changes.length > sus.length) b.push(`<button class="g" data-hp="safe">Päivitä, mutta ohita epäilyttävät (${P.changes.length - sus.length})</button>`);
+  $("hpo").innerHTML = b.join("") || '<span class="mu">Ei päivitettävää.</span>';
+}
+$("hpf").onchange = async () => {
+  const file = $("hpf").files[0]; hpPlan = null; $("hpo").innerHTML = ""; if (!file) return;
+  try { hpPlan = hpAnalyze(file.name, parseCSV(await file.text())); hpRender(hpPlan); }
+  catch (e) { $("hpr").innerHTML = `<p class="er">${esc(e.message)}</p>`; }
+};
+$("hpo").onclick = async e => {
+  const b = e.target.closest("[data-hp]"); if (!b || !hpPlan) return;
+  const list = hpPlan.changes.filter(o => b.dataset.hp === "all" || !o.susp);
+  if (!confirm(`Päivitetäänkö ${list.length} päälistan rivin hinta tiedostosta ${hpPlan.name}?`)) return;
+  for (const x of $("hpo").querySelectorAll("button")) x.disabled = true;
+  let done = 0;
+  for (let i = 0; i < list.length; i += 1000) {
+    const part = list.slice(i, i + 1000).map(o => { const it = {id: o.id, price: o.price}; if (hpPlan.hasOld) it.old = o.old; return it; });
+    const {data, error} = await db.rpc("update_prices", {p_items: part, p_file: hpPlan.name, p_last: i + 1000 >= list.length, p_total: list.length});
+    if (error) { say(`Hintapäivitys keskeytyi: ${done} riviä päivitetty. ${errText(error)}`, 1); await loadCards(); return; }
+    done += data.updated;
+    say(`Päivitetään hintoja… ${Math.min(i + 1000, list.length)} / ${list.length}`);
+  }
+  hpPlan = null; $("hpo").innerHTML = ""; await loadCards();
+  say(`Hinnat päivitetty: ${done} riviä.` + (done < list.length ? ` ${list.length - done} riviä ohitettiin, koska ne oli ehditty siirtää koriin.` : ""));
+  $("hpr").innerHTML = `<p><b>Valmis:</b> ${done} riviä päivitetty.</p>`;
+};
+
+// ---------- roskakori ----------
+async function loadTrash() {
+  $("trl").innerHTML = '<p class="mu">Haetaan…</p>';
+  const {data, error} = await db.rpc("trash_overview");
+  if (error) { $("trl").innerHTML = `<p class="er">${esc(errText(error))}</p>`; return; }
+  const t = data || [];
+  $("trl").innerHTML = t.length ? t.map(x => {
+    const when = esc(new Date(x.deleted_at).toLocaleString("fi-FI"));
+    const left = Math.max(0, 30 - Math.floor((Date.now() - new Date(x.deleted_at).getTime()) / 86400000));
+    const btn = x.can ? (x.kind === "tuonti" ? `<button data-ri="${esc(x.import_id)}">Palauta</button>` : `<button data-rk="${esc(x.id)}">Palauta</button>`)
+                      : '<span class="mu">vain tuoja tai pääkäyttäjä</span>';
+    return x.kind === "tuonti"
+      ? `<div class="imp"><div class="row"><b>${when}</b><span>${esc(x.filename || "(tuntematon)")}</span><span class="mu">${esc(x.rows)} riviä (${esc(x.qty)} kpl)${x.by ? " · poisti " + esc(x.by) : ""}${x.full ? "" : " · osa tuonnista jäi koreihin tai myyntiin"} · ${left} pv jäljellä</span><span class="sp">${btn}</span></div></div>`
+      : `<div class="imp"><div class="row"><b>${when}</b><span>${esc(x.name)} ×${esc(x.qty)}</span><span class="mu">käsin lisätty rivi, kori ${esc(x.cart || "(poistettu)")}${x.by ? " · poisti " + esc(x.by) : ""} · ${left} pv jäljellä</span><span class="sp">${btn}</span></div></div>`;
+  }).join("") : '<p class="mu">Roskakori on tyhjä.</p>';
+}
+async function restoreImport(id) {
+  ownImports.add(id);
+  let rows = 0, r = null;
+  do {
+    const res = await db.rpc("restore_import", {p_import: id, p_limit: 2000});
+    if (res.error) { say(errText(res.error), 1); loadCards(); impViewLater(); return loadTrash(); }
+    r = res.data; rows += r.restored_rows; say(`Palautetaan tuontia… ${rows} riviä`);
+  } while (!r.done);
+  say(`Tuonti palautettu: ${rows} riviä.`);
+  await loadCards(); impViewLater(); loadTrash();
+}
+async function restoreRow(id) {
+  const {error} = await db.rpc("restore_trash_row", {p_id: id});
+  if (error) { say(errText(error), 1); return loadTrash(); }
+  say("Rivi palautettu koriin."); await loadCards(); loadTrash();
+}
+$("tr").onclick = () => { $("dlg14").showModal(); loadTrash(); };
+$("trx").onclick = () => $("dlg14").close();
+$("dlg14").addEventListener("close", () => $("q").focus());
+$("trl").onclick = e => {
+  const a = e.target.closest("[data-ri]"), b = e.target.closest("[data-rk]");
+  if (a) { a.disabled = true; restoreImport(Number(a.dataset.ri)); } else if (b) { b.disabled = true; restoreRow(Number(b.dataset.rk)); }
+};
+
+// ---------- pääkäyttäjä: hälytykset, käyttäjät, täysi varmuuskopio ----------
+let admLast = 0;
+function adminAlerts(n, last) {
+  $("ad").textContent = n ? `Pääkäyttäjä (${n})` : "Pääkäyttäjä"; $("ad").classList.toggle("warn", n > 0);
+  if (n > 0 && last > admLast) { admLast = last; say(`Pääkäyttäjälle on ${n} lukematonta hälytystä tai virheilmoitusta (Pääkäyttäjä-nappi).`, 1); }
+}
+function adminStartup() {
+  const lb = Number(localStorage.getItem("varmuuskopio_json") || 0);
+  if (Date.now() - lb > 7 * 86400000) say("Muistutus: täyttä varmuuskopiota ei ole ladattu viikkoon (Pääkäyttäjä → Lataa täysi varmuuskopio).", 0);
+}
+const ALK = {"tuonnin poisto": "Tuonnin poisto", hinta: "Poikkeava hinta", hinnat: "Paljon hinnanmuutoksia", myynti: "Suuri myynti", vienti: "Suuri vienti", virhe: "Virheilmoitus"};
+const mb = b => (b / 1048576).toLocaleString("fi-FI", {maximumFractionDigits: b < 10485760 ? 1 : 0}) + " Mt";
+async function loadUsage() {
+  const {data: d, error} = await db.rpc("admin_usage");
+  if (error || !d) { $("adr").innerHTML = `<p class="er">${esc(error ? errText(error) : "Ei tietoja.")}</p>`; return; }
+  const meter = (label, used, max, note) => { const p = Math.min(100, used / max * 100);
+    return `<div style="margin:6px 0"><div class="row" style="gap:8px"><b>${label}</b><span>${esc(mb(used))} / ${esc(mb(max))} (${p.toFixed(1)} %)</span><span class="mu" style="font-size:.8rem">${note}</span></div>` +
+      `<div style="height:10px;background:var(--ln);border-radius:5px;margin-top:3px"><div class="bar" style="height:10px;border-radius:5px;width:${Math.max(p, .5).toFixed(1)}%${p > 80 ? ";background:var(--er)" : ""}"></div></div></div>`; };
+  const m0 = new Date(d.month_start).toLocaleDateString("fi-FI");
+  const users = (d.users || []).map(u => `<tr><td>${esc(u.label || "?")}</td><td class="n">${esc(mb(Number(u.bytes)))}</td><td class="n">${Number(u.reqs).toLocaleString("fi-FI")} pyyntöä</td></tr>`).join("");
+  const days = (d.days || []).map(x => `<tr><td>${esc(new Date(x.day).toLocaleDateString("fi-FI", {weekday: "short", day: "numeric", month: "numeric"}))}</td><td class="n">${esc(mb(Number(x.bytes)))}</td><td class="n">${Number(x.reqs).toLocaleString("fi-FI")} pyyntöä</td></tr>`).join("");
+  const tabs = (d.tables || []).map(t => `${esc(t.name)} ${esc(mb(Number(t.bytes)))}`).join(" · ");
+  $("adr").innerHTML = meter("Tietokanta", Number(d.db_bytes), 500 * 1048576, "tarkka") +
+    meter(`Kaista ${m0} alkaen`, Number(d.month_bytes), 5 * 1024 * 1048576, "arvio, ks. alla") +
+    `<p class="mu" style="font-size:.8rem;margin:4px 0">Suurimmat taulut: ${tabs}</p>` +
+    `<div class="row" style="align-items:flex-start;gap:24px"><div><b>Käyttäjittäin tässä kuussa</b><table><tbody>${users || '<tr><td class="mu">Ei vielä tietoa.</td></tr>'}</tbody></table></div>` +
+    `<div><b>Päivittäin (14 pv)</b><table><tbody>${days || '<tr><td class="mu">Ei vielä tietoa.</td></tr>'}</tbody></table></div></div>` +
+    `<p class="mu" style="font-size:.8rem;margin:6px 0 0">Kaista on sovelluksen oma arvio: jokainen selain laskee Supabasesta tulleiden vastausten koon ja ilmoittaa sen noin viiden minuutin välein. Mukana eivät ole reaaliaikapäivitykset, kirjautuminen eivätkä kortin kuvat (ne tulevat Scryfallista). Laskenta alkoi 13.12.2026. Tarkka luku: Supabase → organisaatio → Usage.</p>`;
+}
+async function loadAdmin() {
+  $("adl").innerHTML = '<p class="mu">Haetaan…</p>'; $("adu").innerHTML = "";
+  const lb = Number(localStorage.getItem("varmuuskopio_json") || 0);
+  $("adbs").textContent = lb ? `Viimeksi ladattu tältä laitteelta: ${new Date(lb).toLocaleString("fi-FI")}` : "Ei vielä ladattu tältä laitteelta.";
+  flushUsage().then(loadUsage);
+  const [a, u] = await Promise.all([db.rpc("alerts_list", {p_limit: 100}), db.rpc("admin_users")]);
+  if (a.error) $("adl").innerHTML = `<p class="er">${esc(errText(a.error))}</p>`;
+  else {
+    const L = a.data || [];
+    $("adl").innerHTML = L.length ? L.map(x => `<div class="imp"><div class="row"><b>${esc(new Date(x.at).toLocaleString("fi-FI"))}</b>${x.seen_at ? "" : '<span class="er">uusi</span>'}<span class="mu">${esc(ALK[x.kind] || x.kind)}</span><span>${esc(x.user_name)}: ${esc(x.text)}</span></div>` +
+      `${x.kind === "virhe" && x.details?.konteksti ? `<div class="mu" style="font-size:.78rem;overflow-wrap:anywhere">${esc(x.details.konteksti)}</div>` : ""}</div>`).join("") : '<p class="mu">Ei hälytyksiä.</p>';
+    const top = L.reduce((m, x) => Math.max(m, x.id), 0);
+    if (top && L.some(x => !x.seen_at)) { await db.rpc("alerts_seen", {p_upto: top}); adminAlerts(0, top); }
+  }
+  if (u.error) $("adu").innerHTML = `<p class="er">${esc(errText(u.error))}</p>`;
+  else $("adu").innerHTML = (u.data || []).map(x => {
+    const seen = x.online ? "🟢 sisällä" : (x.seen_at || x.last_sign_in) ? "viimeksi " + new Date(x.seen_at || x.last_sign_in).toLocaleString("fi-FI") : "ei koskaan kirjautunut";
+    return `<div class="imp"><div class="row"><b>${esc(x.label || "–")}</b><span class="mu">${esc(x.email)}</span><span class="mu">${esc(seen)}</span><span class="sp">${x.id === meId ? '<span class="mu">(sinä)</span>' : `<button class="g" data-ko="${esc(x.id)}" data-kn="${esc(x.label || x.email)}">Kirjaa ulos</button>`}</span></div></div>`;
+  }).join("");
+}
+$("ad").onclick = () => { $("dlg15").showModal(); loadAdmin(); };
+$("adx").onclick = () => $("dlg15").close();
+$("dlg15").addEventListener("close", () => $("q").focus());
+$("adu").onclick = async e => {
+  const b = e.target.closest("[data-ko]"); if (!b) return;
+  if (!confirm(`Kirjataanko ${b.dataset.kn} ulos kaikilta laitteilta?\n\nHän voi kirjautua heti uudelleen.`)) return;
+  b.disabled = true;
+  const {error} = await db.rpc("force_logout", {p_user: b.dataset.ko});
+  if (error) say(errText(error), 1); else say(`${b.dataset.kn} kirjataan ulos (noin minuutissa).`);
+  loadAdmin();
+};
+$("adb").onclick = async () => {
+  $("adb").disabled = true;
+  try {
+    const T = [["cards", "id"], ["sold_cards", "id"], ["exported_cards", "id"], ["imports", "id"], ["carts", "id"], ["cart_groups", "id"], ["avatars", "user_id"], ["audit_log", "id"]];
+    const out = {_tehty: new Date().toISOString(), _versio: 1}, cnt = [];
+    for (const [t, o] of T) {
+      $("adbs").textContent = `Haetaan: ${t}…`;
+      out[t] = await fetchAll(t, t === "avatars" ? "user_id,emoji,label,cart_id,color,updated_at" : "*", o);
+      cnt.push(`${t} ${out[t].length}`);
+    }
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out)], {type: "application/json"}));
+    a.download = `taysi_varmuuskopio_${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(a.href);
+    try { localStorage.setItem("varmuuskopio_json", String(Date.now())); } catch {}
+    $("adbs").textContent = `Ladattu (${a.download}): ${cnt.join(", ")}.`;
+  } catch (e) { $("adbs").textContent = "Varmuuskopio epäonnistui: " + (e?.message || e); }
+  $("adb").disabled = false;
+};
+
+// ---------- tuplien tarkistus ennen tuontia ----------
+const LISTED = "listedAt";
+const np = v => { const n = parseFloat(String(v ?? "").replace(",", ".")); return Number.isNaN(n) ? "" : String(n); };
+// Identtinen = kaikki sarakkeet samat paitsi quantity. Verrataan nykyisiin riveihin (päälista + korit).
+function checkDupes(p) {
+  const ks = p.cols.filter(k => k !== "quantity"), ksNoL = ks.filter(k => k !== LISTED);
+  const gc = (c, k) => k === "name" ? c.name : k === "price" ? np(c.price) : (c.data?.[k] ?? "");
+  const gr = (r, k) => k === "price" ? np(r.price) : (r[k] ?? "");
+  const full = new Set(), noL = new Map();
+  for (const c of cards) if (isMain(c) || c.cart_id) {
+    full.add(ks.map(k => gc(c, k)).join("\u0001"));
+    noL.set(ksNoL.map(k => gc(c, k)).join("\u0001"), c);
+  }
+  const same = [], listed = [];
+  p.rows.forEach((r, i) => {
+    if (!(parseFloat(String(r.quantity).replace(",", ".")) > 0)) return;
+    if (full.has(ks.map(k => gr(r, k)).join("\u0001"))) same.push(i);
+    else { const c = noL.get(ksNoL.map(k => gr(r, k)).join("\u0001")); if (c) listed.push([i, c]); }
+  });
+  return {same, listed};
+}
+// Verrataan myös myytyihin ja vietyihin riveihin. Hinta ja oldPrice jätetään pois, koska hinta on voinut muuttua.
+async function historyDupes(p, skipIdx) {
+  const ks = p.cols.filter(k => !["quantity", "price", "oldPrice"].includes(k));
+  const gc = (c, k) => k === "name" ? c.name : (c.data?.[k] ?? ""), gr = (r, k) => r[k] ?? "";
+  const key = (g, o) => ks.map(k => String(g(o, k)).trim()).join("\u0001");
+  const [sold, exp] = await Promise.all([fetchAll("sold_cards", "id,name,data"), fetchAll("exported_cards", "id,name,data")]);
+  const hist = new Map();
+  for (const c of sold) hist.set(key(gc, c), "myyty");
+  for (const c of exp) if (!hist.has(key(gc, c))) hist.set(key(gc, c), "viety");
+  const live = new Set(); for (const c of cards) if (isMain(c) || c.cart_id) live.add(key(gc, c));
+  const out = [], valid = p.rows.map((r, i) => [r, i]).filter(([r]) => parseFloat(String(r.quantity).replace(",", ".")) > 0);
+  let known = 0;
+  for (const [r, i] of valid) {
+    const k = key(gr, r), h = hist.get(k);
+    if (h || live.has(k)) known++;
+    if (h && !skipIdx.has(i)) out.push([i, h]);
+  }
+  return {hist: out, known, total: valid.length};
+}
+function dupHtml(list, intro) {
+  return `<p>${esc(intro)}</p><ul>${list.slice(0, 8).map(t => `<li>${esc(t)}</li>`).join("")}</ul>` +
+    (list.length > 8 ? `<p class="mu">…ja ${list.length - 8} muuta</p>` : "");
+}
+function choose(title, html, opts) {
+  return new Promise(res => {
+    let done = false; const d = $("dlg6"), fin = k => { if (!done) { done = true; res(k); } };
+    $("cht").textContent = title; $("chb").innerHTML = html;
+    $("cho").innerHTML = opts.map(([k, l, c]) => `<button class="${c || ""}" data-k="${k}">${esc(l)}</button>`).join("");
+    $("cho").onclick = e => { const b = e.target.closest("[data-k]"); if (b) { d.close(); fin(b.dataset.k); } };
+    d.onclose = () => { if (!d.open) fin("abort"); };   // Esc = peruuta kokonaan. Edellisen ikkunan viivästynyt close-tapahtuma ei saa peruuttaa seuraavaa (ikkuna on silloin jo auki)
+    d.showModal();
+  });
+}
+function downloadBack(p, idx) {
+  const d = parseCSV.delim || ",";
+  const q = v => { v = String(v ?? ""); return v.includes(d) || /["\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+  const csv = [p.head, ...idx.map(i => p.raw[i])].map(r => r.map(q).join(d)).join("\n") + "\n";
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv;charset=utf-8"}));
+  a.download = "peruutetut_" + p.name; a.click(); URL.revokeObjectURL(a.href);
+}
+
+async function importPreview(p) {
+  const qn = r => parseFloat(String(r.quantity).replace(",", ".")) || 0;
+  const act = p.rows.filter(r => qn(r) > 0);
+  const pieces = act.reduce((t, r) => t + qn(r), 0);
+  const value = act.reduce((t, r) => t + qn(r) * (priceNum(r.price) || 0), 0);
+  const noPrice = act.filter(r => priceNum(r.price) === null).length, noName = act.filter(r => !String(r.name || "").trim()).length;
+  const big = act.filter(r => (priceNum(r.price) || 0) >= 500).length;
+  const warn = [];
+  if (!act.length) warn.push("Tiedostossa ei ole yhtään riviä, jonka quantity on yli 0.");
+  if (noPrice) warn.push(`${noPrice} rivillä hinta puuttuu tai ei ole luku.`);
+  if (noName) warn.push(`${noName} rivillä nimi puuttuu.`);
+  if (big) warn.push(`${big} rivillä hinta on vähintään 500 €.`);
+  const locs = new Map();
+  if (p.cols.includes("location")) for (const r of act) { const k = String(r.location || "").trim() || "(tyhjä)"; locs.set(k, (locs.get(k) || 0) + 1); }
+  try {
+    const {data} = await db.from("imports").select("id,filename,columns,imported_at,row_count,removed_at").order("id", {ascending: false}).limit(40);
+    const same = (data || []).find(i => i.filename === p.name && !i.removed_at);
+    if (same) warn.push(`Samanniminen tiedosto on jo tuotu ${new Date(same.imported_at).toLocaleString("fi-FI")} (${same.row_count} riviä). Tarkista, ettei sama tiedosto mene kahdesti.`);
+    const last = (data || []).find(i => Array.isArray(i.columns) && !i.removed_at);
+    if (last) {
+      const a = new Set(p.cols), b = new Set(last.columns);
+      const miss = [...b].filter(c => !a.has(c)), extra = [...a].filter(c => !b.has(c));
+      if (miss.length || extra.length) warn.push(`Sarakkeet eroavat viimeisestä tuonnista${miss.length ? `, puuttuvat: ${miss.join(", ")}` : ""}${extra.length ? `, uudet: ${extra.join(", ")}` : ""}.`);
+    }
+  } catch {}
+  const html = `<p><b>${esc(p.name)}</b></p><ul><li>${act.length} riviä tuodaan (${p.rows.length - act.length} riviä ohitetaan, koska quantity on 0).</li>` +
+    `<li>Yhteensä ${pieces} kpl, arvo noin ${value.toFixed(2)} €.</li>` +
+    (locs.size ? `<li>Locationit: ${[...locs].sort((x, y) => y[1] - x[1]).slice(0, 8).map(([k, n]) => `${esc(k)} ×${n}`).join(" · ")}${locs.size > 8 ? ` …+${locs.size - 8}` : ""}</li>` : "") + `</ul>` +
+    (warn.length ? `<ul>${warn.map(w => `<li class="er">${esc(w)}</li>`).join("")}</ul>` : `<p class="mu">Ei huomautettavaa.</p>`);
+  return choose("Tuonnin yhteenveto", html, [["ok", "Tuo tietokantaan"], ["abort", "Peruuta", "g"]]);
+}
+$("imp").onclick = async () => {
+  if (!pending) return;
+  const p = pending, {same, listed} = checkDupes(p), skip = new Set(), back = []; lastFile = p;
+  const abort = () => { $("isum").textContent = "Tuonti peruttu, mitään ei tuotu."; };
+  if ((await importPreview(p)) !== "ok") return abort();
+  let hd = null;
+  try { $("isum").textContent = "Tarkistetaan, onko rivejä jo myyty tai viety…"; hd = await historyDupes(p, new Set([...same, ...listed.map(x => x[0])])); }
+  catch (e) { $("isum").textContent = ""; if (!confirm("Myytyjen ja vietyjen rivien tarkistus epäonnistui (" + (e?.message || e) + "). Jatketaanko tuontia ilman sitä?")) return abort(); }
+  $("isum").textContent = "";
+  if (hd && hd.total >= 5 && hd.known / hd.total >= 0.5) {
+    const k = await choose("Tiedosto näyttää jo tuodulta",
+      `<p class="er"><b>${hd.known} / ${hd.total}</b> tiedoston riviä löytyy jo järjestelmästä (päälista, korit, myydyt tai viedyt).</p><p>Tiedosto on todennäköisesti jo tuotu aiemmin, ehkä eri nimellä. Tuo vain, jos olet varma.</p>`,
+      [["abort", "Peruuta tuonti"], ["go", "Jatka tarkistuksiin", "g"]]);
+    if (k !== "go") return abort();
+  }
+  if (hd && hd.hist.length) {
+    const k = await choose("Rivejä on jo myyty tai viety",
+      dupHtml(hd.hist.map(([i, h]) => `${p.rows[i].name}${p.rows[i].setCode ? " [" + p.rows[i].setCode + "]" : ""} (${h})`),
+        `${hd.hist.length} riviä on täsmälleen sama (hintaa lukuun ottamatta) kuin aiemmin myyty tai viety rivi. Ne ovat todennäköisesti jo käsiteltyjä kortteja:`),
+      [["skipH", "Ohita nämä rivit"], ["add", "Tuo silti", "g"], ["abort", "Peruuta koko tuonti", "g"]]);
+    if (k === "abort") return abort();
+    if (k === "skipH") hd.hist.forEach(([i]) => skip.add(i));
+  }
+  const pf = priceFlags(p.rows, p.cols);
+  if (pf.length) {
+    const k = await choose("Tarkista hinnat",
+      dupHtml(pf.map(f => `${p.rows[f.i].name}${p.rows[f.i].setCode ? " [" + p.rows[f.i].setCode + "]" : ""}: ${f.items.join(", ")}`),
+        `${pf.length} rivillä hinta on tasan 1000 tai alle 0.25. Tarkista, onko hinnoittelu varmasti pyöristetty oikein:`),
+      [["ok", "Hinnat ovat oikein, jatka tuontiin"], ["abort", "Peruuta tuonti", "g"], ["dl", "Peruuta ja lataa nämä rivit tiedostona", "g"]]);
+    if (k === "dl") { downloadBack({...p, name: "tarkista_hinnat_" + p.name}, pf.map(f => f.i)); return abort(); }
+    if (k !== "ok") return abort();
+  }
+  if (listed.length) {
+    const k = await choose("Rivi on jo olemassa, mutta listedAt on eri",
+      dupHtml(listed.map(([i, c]) => `${p.rows[i].name}: ${c.data?.[LISTED] || "—"} → ${p.rows[i][LISTED] || "—"}`),
+        `${listed.length} riviä on muuten identtinen nykyisen rivin kanssa, mutta listedAt on eri (vanha → uusi):`),
+      [["add", "Lisää silti"], ["abort", "Peruuta kokonaan", "g"], ["skipL", "Peruuta identtisten rivien osalta", "g"]]);
+    if (k === "abort") return abort();
+    if (k === "skipL") listed.forEach(([i]) => { skip.add(i); back.push(i); });
+  }
+  if (same.length) {
+    const k = await choose("Täysin identtisiä rivejä",
+      dupHtml(same.map(i => p.rows[i].name), `${same.length} riviä on täysin identtinen nykyisen rivin kanssa:`),
+      [["abort", "Peruuta koko lisäys", "g"], ["skipS", "Peruuta identtisten rivien tuonti"]]);
+    if (k !== "skipS") return abort();
+    same.forEach(i => skip.add(i));
+  }
+  const rows = p.rows.filter((_, i) => !skip.has(i));
+  $("imp").disabled = true;
+  let id = null; const N = 1500, t0 = performance.now();
+  try {
+    for (let i = 0; i < rows.length; i += N) {
+      $("isum").textContent = `Tuodaan… ${Math.min(i + N, rows.length)} / ${rows.length}`;
+      const {data, error} = await db.rpc("import_cards", {p_file: p.name, p_cols: p.cols, p_rows: rows.slice(i, i + N), p_import: id});
+      if (error) throw error;
+      id = data; ownImports.add(id);
+    }
+    const extra = (back.length ? ` Peruttu ${back.length} riviä (listedAt eri), ne latautuvat tiedostona.` : "") +
+      (same.length ? ` Ohitettu ${same.length} identtistä riviä.` : "") +
+      (hd && hd.hist.length && hd.hist.every(([i]) => skip.has(i)) ? ` Ohitettu ${hd.hist.length} jo myytyä tai vietyä riviä.` : "");
+    impViewLater();
+    $("isum").innerHTML = `Valmis: ${rows.length} riviä käsitelty ja varmuuskopioitu (tallennus ${((performance.now() - t0) / 1000).toFixed(1)} s).${esc(extra)}` +
+      (id ? ` <button class="g" id="ui2">Peru tämä tuonti</button>` : "");
+    if (id) $("ui2").onclick = () => undoImp({id, filename: p.name}, false);
+    pending = null; $("f").value = "";
+    if (back.length) downloadBack(p, back);
+    if (id) { const t2 = performance.now(); await loadImport(id);
+      $("isum").insertAdjacentText("beforeend", ` · listan päivitys ${((performance.now() - t2) / 1000).toFixed(1)} s`); }
+  } catch (e) {
+    $("isum").innerHTML = `<span class="er">Tuonti keskeytyi: ${esc(e.message)}. Jo tuodut rivit ovat tallessa, tarkista päälista ennen uutta yritystä.</span>`;
+  }
+};
+</script>
+</body>
+</html>
