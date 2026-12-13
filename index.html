@@ -423,7 +423,11 @@ db.rpc = async (fn, args) => {
   let tm; const long = fn === "import_cards" || fn === "cards_delta" || fn === "delete_import" || fn === "restore_import";
   const wait = new Promise((_, rej) => { tm = setTimeout(() => rej(new Error(`Ei vastausta ${long ? 120 : 20} sekunnissa, tarkista verkkoyhteys`)), long ? 120000 : 20000); });
   let r;
-  try { r = await Promise.race([_rpc(fn, args), wait]); } catch (e) { showErr(`Toiminto ${fn}`, e); throw e; } finally { clearTimeout(tm); }
+  const sync = fn === "cards_delta";   // listan synkronointi hoitaa verkkokatkot itse (automaattinen uudelleenyritys)
+  try { r = await Promise.race([_rpc(fn, args), wait]); }
+  catch (e) { if (sync && isNetErr(e)) return {data: null, error: e}; showErr(`Toiminto ${fn}`, e); throw e; }
+  finally { clearTimeout(tm); }
+  if (sync && r.error && isNetErr(r.error)) return r;
   if (r.error && !/KORI_KAYTOSSA|AVATAR_VARATTU|EI_OMA_KORI|KORI_EI_TYHJA|KORI_LUKITTU|OMISTAJA_POISSA|EI_OMISTAJA|NIMI_VARATTU|NIMIMERKKI_KAYTOSSA|PYYNTO_VANHENTUNUT|VAHVISTUS_PUUTTUU|EI_OIKEUTTA|KORI_PUUTTUU|LIIKAA_ILMOITUKSIA|ITSE|MYYNTI_LIIAN_VANHA/.test(r.error.message)) showErr(`Toiminto ${fn}`, r.error);
   return r;
 };
@@ -589,6 +593,18 @@ async function init() {
 // full = true hakee kaiken uudelleen. Kutsut ajetaan jonossa, jotta ne eivät mene päällekkäin.
 let syncP = Promise.resolve();
 function loadCards(full) { syncP = syncP.then(() => syncCards(full === true)).catch(e => showErr("Päivitys", e)); return syncP; }
+// Verkkokatko (esim. kone herää lepotilasta): yritetään automaattisesti uudelleen 5 s, 15 s ja 30 s päästä ennen virheilmoitusta.
+const isNetErr = e => /Failed to fetch|NetworkError|Load failed|network|aikaraja|timeout|ERR_/i.test(String(e?.message || e || ""));
+let netTry = 0, netT = null;
+function netRetry(full) {
+  const wait = [5, 15, 30][netTry];
+  if (wait === undefined) { netTry = 0; return false; }
+  netTry++; clearTimeout(netT);
+  $("stat").innerHTML = `<span class="mu">Yhteys palvelimeen katkesi, yritetään uudelleen ${wait} sekunnin päästä… (yritys ${netTry}/3)</span>`;
+  netT = setTimeout(() => loadCards(full), wait * 1000);
+  return true;
+}
+window.addEventListener("online", () => { if (netT) { clearTimeout(netT); netT = null; loadCards(); } });
 // Täysi lataus sivutettuna (1000 riviä/pyyntö, rinnakkain): kestää hitaankin palvelimen eikä osu aikarajaan.
 // Palvelimen aika otetaan ENNEN latausta, jotta latauksen aikana tulleet muutokset eivät jää välistä.
 async function fullLoad() {
@@ -606,12 +622,18 @@ async function syncCards(full) {
   const t0 = performance.now(); let delta = !!since, data = null;
   if (delta) {
     const r = await db.rpc("cards_delta", {p_since: since});
-    if (r.error) { console.warn("muutoshaku epäonnistui, haetaan kaikki", r.error); delta = false; since = null; } else data = r.data;
+    if (r.error) {
+      if (isNetErr(r.error) && netRetry(false)) return;   // katkos: ei turhaa täyttä latausta, yritetään myöhemmin uudelleen
+      console.warn("muutoshaku epäonnistui, haetaan kaikki", r.error); delta = false; since = null;
+    } else data = r.data;
   }
   if (!delta) {
     $("stat").textContent = "Ladataan…";
     const r = await fullLoad();
-    if (r.error) { $("stat").innerHTML = `<span class="er">Virhe: ${esc(r.error.message)}</span>`; return showErr("Lataus", r.error); }
+    if (r.error) {
+      if (isNetErr(r.error) && netRetry(full)) return;
+      $("stat").innerHTML = `<span class="er">Virhe: ${esc(r.error.message)}. Tarkista nettiyhteys ja paina Lisää → Päivitä.</span>`; return showErr("Lataus", r.error);
+    }
     data = r; cards = data.rows.map(prep).sort(byName); reindex();
   } else {
     const keep = new Set(data.ids);
@@ -619,6 +641,7 @@ async function syncCards(full) {
     if (cards.some(c => !keep.has(c.id))) dropWhere(c => !keep.has(c.id));
     if (data.rows.length) cards.sort(byName);
   }
+  netTry = 0; netT = null;
   since = new Date(Date.parse(data.now) - 60000).toISOString();   // minuutin päällekkäisyys varmuuden vuoksi
   refresh();
   console.log(`cards sync (${delta ? "muutokset" : "kaikki"}): ${data.rows.length} riviä, ${Math.round(performance.now() - t0)} ms`);
