@@ -22,7 +22,11 @@ button:disabled{opacity:.5;cursor:default}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{margin-left:auto}
 .mu{color:var(--mu)}.er{color:var(--er);font-weight:600}
-#q{width:100%;font-size:1.2rem;padding:12px 14px}
+#q{width:100%;font-size:1.35rem;font-weight:600;padding:12px 14px;border:3px solid var(--ac);background:color-mix(in srgb,var(--ac) 14%,var(--s));border-radius:10px}
+#q:focus{outline:none;box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 35%,transparent);background:color-mix(in srgb,var(--ac) 20%,var(--s))}
+#q::placeholder{color:color-mix(in srgb,var(--ac) 55%,var(--mu));font-weight:500}
+#sbox{position:sticky;top:0;z-index:15;box-shadow:0 6px 14px rgba(0,0,0,.12)}
+#tb tr{scroll-margin-top:var(--stk,220px);scroll-margin-bottom:12px}
 .wrap{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{padding:6px 10px;text-align:left;border-bottom:1px solid var(--ln);white-space:nowrap}
@@ -111,30 +115,14 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <button class="g sp" id="sb">Myydyt kortit</button><button class="g" id="sto">Tilastot</button><button class="g" id="hi">Historia</button><button class="g hide" id="rp">Myyntiraportti</button><button class="g hide" id="ad">Pääkäyttäjä</button><details class="menu" id="mm"><summary>Lisää ▾</summary><div class="mmb"><button class="g" id="ref">Päivitä</button><button class="g hide" id="hp">Hintapäivitys</button><button class="g" id="tr">Roskakori</button><button class="g" id="xt">Vienti</button><button class="g" id="bk">Lataa varmuuskopio</button><button class="g" id="st">Asetukset</button><button class="g" id="oh">Ohjeet</button></div></details><button class="g" id="out">Kirjaudu ulos</button>
   </div>
 
-  <div class="box">
-    <div class="row">
-      <b>Tuo CSV</b>
-      <input id="f" type="file" accept=".csv,text/csv">
-      <button id="imp" disabled>Tuo tietokantaan</button>
-      <button class="g" id="ck" disabled>Tarkista tiedosto</button>
-      <button class="g" id="ui">Poista viimeisin tuonti</button>
-    </div>
-    <p id="isum" class="mu" style="margin:8px 0 0"></p>
-  </div>
-
-  <div class="box" id="ibox">
-    <div class="row"><b>Viimeisimmät tuonnit</b><button class="g sp" id="ia">Kaikki tuonnit</button></div>
-    <div id="il"></div>
-  </div>
-
   <div class="box row hide" id="xbox">
     <b>Vie CSV</b><label>Peruste <select id="xm"><option value="a">Nimen alkukirjain</option><option value="s">Setti (setCode)</option><option value="h">Nykyiset hakutulokset ja suodattimet</option></select></label>
     <label id="xll"><span id="xlt">Alkukirjain</span> <input id="xl" maxlength="3" style="width:80px" placeholder="A" autocomplete="off"></label>
     <button id="xb">Vie</button><span class="mu" id="xinfo">Viedyt rivit poistuvat päälistalta</span>
   </div>
-  <div class="box">
+  <div class="box" id="sbox">
     <div class="row"><b>Kori</b><select id="cs" class="hide"></select><span id="mine"></span><button class="g" id="nc">Uusi kori</button><button class="g" id="av">Avatar</button>
-      <span class="sp mu">Enter = lisää valittu · Ctrl+Enter = lisää käsin · ↑↓ = valitse · → ← = määrä · Tab = määrä-kenttä · Esc = tyhjennä · Alt+L = lukitse setti · <span id="fh">F1–F4, F6–F10 = avaa kori</span></span></div>
+      <span class="sp mu" id="hint" style="font-size:.78rem">Enter = lisää valittu · Ctrl+Enter = lisää käsin · ↑↓ = valitse · → ← = määrä · Tab = määrä-kenttä · Esc = tyhjennä · Alt+L = lukitse setti · <span id="fh">F1–F4, F6–F10 = avaa kori</span></span></div>
     <div class="row" style="margin-top:10px">
       <input id="q" type="search" placeholder="Hae nimellä tai setti + numero (esim. XTRK 428)…" autocomplete="off" autofocus>
       <label title="Lukitse setti: haku kohdistuu vain siihen (Alt+L)">Setti <input id="sl" maxlength="8" style="width:90px" placeholder="esim. XTRK" autocomplete="off"></label><button class="g" id="slb" title="Lukitse / avaa setin lukitus (Alt+L)">Lukitse</button>
@@ -152,6 +140,22 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <p id="msg" class="mu" style="margin:4px 0 0"></p>
   </div>
   <div class="box wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <div class="box">
+    <div class="row">
+      <b>Tuo CSV</b>
+      <input id="f" type="file" accept=".csv,text/csv">
+      <button id="imp" disabled>Tuo tietokantaan</button>
+      <button class="g" id="ck" disabled>Tarkista tiedosto</button>
+      <button class="g" id="ui">Poista viimeisin tuonti</button>
+    </div>
+    <p id="isum" class="mu" style="margin:8px 0 0"></p>
+  </div>
+
+  <div class="box" id="ibox">
+    <div class="row"><b>Viimeisimmät tuonnit</b><button class="g sp" id="ia">Kaikki tuonnit</button></div>
+    <div id="il"></div>
+  </div>
+
   <dialog id="dlg3"><div class="dp"><p><b>Kori on jo käytössä</b> (<span id="ak"></span>)</p>
     <p class="mu">Voit peruuttaa. Tai kirjoita kenttään <b>Siirry</b>, jolloin avatarit lisäävät kortteja samaan koriin.</p>
     <div class="row"><input id="aw" placeholder="Kirjoita: Siirry" autocomplete="off"><button id="ay" disabled>Vahvista</button><button class="g" id="ap">Peruuta</button></div></div></dialog>
@@ -284,6 +288,8 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <p>Pääkäyttäjä-ikkunan Resurssit-kohdassa näkyy tietokannan koko (tarkka, raja 500 Mt) ja kuukauden kaistan käyttö (sovelluksen oma arvio, raja 5 Gt) käyttäjittäin ja päivittäin. Palkki muuttuu punaiseksi, kun käyttöä on yli 80 %.</p>
     <h3>Hintapäivitys (pääkäyttäjä)</h3>
     <p>Lisää → Hintapäivitys. Epäilyttävät ehdotukset: yli 10-kertainen muutos jättää rivin pysyvästi automaattihinnoittelun ulkopuolelle; muut epäilyttävät (3–10-kertainen, 0 tai alle 0,25 €) menevät Pääkäyttäjä → Hintatarkistukset -listalle, jossa voit hyväksyä hinnan, jättää kortin pois automaatiosta tai yrittää seuraavassa ajossa. 1) Lataa hinnoiteltavat rivit CSV:nä (enintään 4 999 erääntynyttä riviä; mitään ei poisteta). Hintaseuranta: jos hinta muuttuu alle 5 % tai 5 senttiä (suurempi raja), riviä ei ladata 3 päivään, ja jos se pysyy vakaana uudelleen, ei viikkoon. 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
+    <h3>Haku</h3>
+    <p>Nimihaku osuu kortin nimen sanojen alkuun: "Kei", "Kakko" tai "Vi" löytävät kortin "Keijo Kakkonen Viisi", mutta "ijo" tai "onen" eivät. Useampi sana rajaa hakua: "kei vii" löytää saman kortin. Hakukenttä ja kori pysyvät sivun yläosassa, ja tuonti on sivun alaosassa.</p>
     <h3>Kortin kuva</h3>
     <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Kuva näkyy listan vasemmalla puolella, jos ruudulla on tilaa, ja muuten ruudun oikeassa reunassa, jotta korttien nimet jäävät näkyviin. Koon (pieni, keskikoko, suuri) tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
     <h3>Määrän korjaus päälistalla</h3>
@@ -487,7 +493,13 @@ function priceFlags(rows, cols) {
 }
 const priceCell = (c, k) => k === "price" && priceIssue(c.price) ? ` <span class="er" title="Tarkista hinta: ${priceIssue(c.price)}">⚠</span>` : "";
 const isMain = c => !c.cart_id && c.quantity > 0;
-const prep = c => ({...c, n: (c.name || "").toLowerCase()});
+// Haku osuu vain nimen sanojen alkuun: "Kei", "Kakko", "Vi" löytävät "Keijo Kakkonen Viisi", "ijo" ei.
+const nrm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const WSEP = /[\s,\-–—\/()\[\].:;!?"_+&]+/;
+const words = s => nrm(s).split(WSEP).filter(Boolean);
+const prep = c => ({...c, n: (c.name || "").toLowerCase(), w: words(c.name)});
+const qTokens = t => words(t);
+const nameMatch = (c, toks) => !toks.length || toks.every(t => (c.w || (c.w = words(c.name))).some(w => w.startsWith(t)));
 const say = (t, err) => { $("msg").className = err ? "er" : "mu"; $("msg").textContent = t; if (err) beep("Alert"); };
 const cartName = () => carts.find(c => c.id === cartId)?.name || "";
 const val = (c, k) => k === "name" || k === "quantity" || k === "price" ? c[k] : c.data?.[k];
@@ -707,10 +719,11 @@ function parseQuery(raw) {
 }
 function runSearch(raw) {
   const t = String(raw || "").toLowerCase().trim(), q = parseQuery(raw);
-  if (!q.set) return {rows: cards.filter(c => isMain(c) && (!t || c.n.includes(t))), t, q};
+  const tt = qTokens(t), nt = qTokens(q.name);
+  if (!q.set) return {rows: cards.filter(c => isMain(c) && nameMatch(c, tt)), t, q};
   const cn = q.cn === null ? null : normCn(q.cn);
-  const rows = cards.filter(c => isMain(c) && String(c.data?.setCode ?? "").toLowerCase() === q.set && (cn === null || normCn(c.data?.cn) === cn) && (!q.name || c.n.includes(q.name)));
-  if (!rows.length && q.fromTyped) return {rows: cards.filter(c => isMain(c) && (!t || c.n.includes(t))), t, q: {...q, set: ""}};   // ei osumaa: tavallinen nimihaku
+  const rows = cards.filter(c => isMain(c) && String(c.data?.setCode ?? "").toLowerCase() === q.set && (cn === null || normCn(c.data?.cn) === cn) && nameMatch(c, nt));
+  if (!rows.length && q.fromTyped) return {rows: cards.filter(c => isMain(c) && nameMatch(c, tt)), t, q: {...q, set: ""}};   // ei osumaa: tavallinen nimihaku
   return {rows, t: q.name, q};
 }
 function drawLock() {
@@ -817,6 +830,8 @@ function drawHits() {
   const s = $("tb").querySelector("tr.sel"); if (s) s.scrollIntoView({block: "nearest"});
   previewSoon();
 }
+// Kiinteä hakulaatikko: rivit vieritetään sen alapuolelle näkyviin
+try { new ResizeObserver(() => document.documentElement.style.setProperty("--stk", ($("sbox").offsetHeight + 12) + "px")).observe($("sbox")); } catch {}
 // ---------- kortin kuva valitulle riville (Scryfall) ----------
 // Kuvan osoite haetaan Scryfallista kerran per kortti ja tallennetaan selaimeen; itse kuva tulee selaimen välimuistista.
 // Kuvaa ei haeta, jos valinta liikkuu nopeasti: vasta kun valinta on pysynyt samalla rivillä 350 ms.
