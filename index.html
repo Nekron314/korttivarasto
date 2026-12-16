@@ -290,7 +290,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
     <h3>Hintapäivitys (pääkäyttäjä)</h3>
     <p>Lisää → Hintapäivitys. Epäilyttävät ehdotukset: yli 10-kertainen muutos jättää rivin pysyvästi automaattihinnoittelun ulkopuolelle; muut epäilyttävät (3–10-kertainen, 0 tai alle 0,25 €) menevät Pääkäyttäjä → Hintatarkistukset -listalle, jossa voit hyväksyä hinnan, jättää kortin pois automaatiosta tai yrittää seuraavassa ajossa. 1) Lataa hinnoiteltavat rivit CSV:nä (enintään 4 999 erääntynyttä riviä; mitään ei poisteta). Hintaseuranta: jos hinta muuttuu alle 5 % tai 5 senttiä (suurempi raja), riviä ei ladata 3 päivään, ja jos se pysyy vakaana uudelleen, ei viikkoon. 2) Hinnoittele tiedosto esim. TCG PowerToolsissa. 3) Valitse hinnoiteltu tiedosto: näet yhteenvedon (montako hintaa muuttuu, epäilyttävät muutokset, rivit joita ei löytynyt) ennen tallennusta. Vain päälistan hinnat muuttuvat, korit ja historia säilyvät. Rivit tunnistetaan kaikkien sarakkeiden perusteella paitsi price, oldPrice, quantity ja listedAt, joten jos hinnoitteluohjelma muuttaa muita sarakkeita, rivejä ei löydy, ja yhteenveto kertoo sen.</p>
     <h3>Haku</h3>
-    <p>Nimihaku osuu kortin nimen sanojen alkuun: "Kei", "Kakko" tai "Vi" löytävät kortin "Keijo Kakkonen Viisi", mutta "ijo" tai "onen" eivät. Useampi sana rajaa hakua: "kei vii" löytää saman kortin. Hakukenttä ja kori pysyvät sivun yläosassa, ja tuonti on sivun alaosassa.</p>
+    <p>Nimihaku osuu kortin nimen sanojen alkuun: "Kei", "Kakko" tai "Vi" löytävät kortin "Keijo Kakkonen Viisi", mutta "ijo" tai "onen" eivät. Useampi sana rajaa hakua, ja jokainen sana saa osua nimen sanan alkuun, setin lyhenteeseen tai keräilynumeroon: "kei vii", "kei xtrk", "kei 428", "xtrk 428", pelkkä "428" tai "kei xtrk 428". Hakukenttä ja kori pysyvät sivun yläosassa, ja tuonti on sivun alaosassa.</p>
     <h3>Kortin kuva</h3>
     <p>Kun valinta pysyy päälistan rivillä hetken, kortin kuva näkyy ruudun vasemmassa reunassa. Kuva haetaan Scryfallista kortin cardmarketId:n perusteella (tai setin ja numeron, jos ID puuttuu). Kun selaat nopeasti nuolilla, välirivien kuvia ei ladata. Sama kortti ladataan vain kerran, sillä seuraavalla kerralla kuva tulee selaimen muistista. Kuva näkyy listan vasemmalla puolella, jos ruudulla on tilaa, ja muuten ruudun oikeassa reunassa, jotta korttien nimet jäävät näkyviin. Koon (pieni, keskikoko, suuri) tai kuvan poiston voi valita kohdasta Asetukset → Ulkoasu.</p>
     <h3>Määrän korjaus päälistalla</h3>
@@ -718,14 +718,20 @@ function parseQuery(raw) {
   if (set && toks.length && isCnTok(toks[toks.length - 1])) cn = toks.pop();
   return {set, cn, name: toks.join(" "), fromTyped};
 }
+// Jokaisen hakusanan pitää osua joko nimen sanan alkuun, kortin setin lyhenteeseen tai keräilynumeroon:
+// "kei", "kei xtrk", "kei 428", "xtrk 428", "428" ja "kei xtrk 428" toimivat kaikki.
+const cSet = c => c.sc ?? (c.sc = String(c.data?.setCode ?? "").toLowerCase());
+const cCn = c => c.cnn ?? (c.cnn = normCn(c.data?.cn));
+function tokMatch(c, tok) {
+  if ((c.w || (c.w = words(c.name))).some(w => w.startsWith(tok))) return true;
+  if (cSet(c) === tok) return true;
+  return isCnTok(tok) && cCn(c) === normCn(tok);
+}
 function runSearch(raw) {
   const t = String(raw || "").toLowerCase().trim(), q = parseQuery(raw);
-  const tt = qTokens(t), nt = qTokens(q.name);
-  if (!q.set) return {rows: cards.filter(c => isMain(c) && nameMatch(c, tt)), t, q};
-  const cn = q.cn === null ? null : normCn(q.cn);
-  const rows = cards.filter(c => isMain(c) && String(c.data?.setCode ?? "").toLowerCase() === q.set && (cn === null || normCn(c.data?.cn) === cn) && nameMatch(c, nt));
-  if (!rows.length && q.fromTyped) return {rows: cards.filter(c => isMain(c) && nameMatch(c, tt)), t, q: {...q, set: ""}};   // ei osumaa: tavallinen nimihaku
-  return {rows, t: q.name, q};
+  const toks = qTokens(t).filter(x => !(setLock && x === setLock));
+  const rows = cards.filter(c => isMain(c) && (!setLock || cSet(c) === setLock) && toks.every(tok => tokMatch(c, tok)));
+  return {rows, t: q.name || t, q};
 }
 function drawLock() {
   const on = !!setLock;
