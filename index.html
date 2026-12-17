@@ -88,6 +88,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
 .menu .mmb{position:absolute;right:0;top:calc(100% + 4px);z-index:20;background:var(--s);border:1px solid var(--ln);border-radius:10px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:210px;box-shadow:0 6px 20px rgba(0,0,0,.2)}.menu .mmb button{text-align:left}
 #th th.so{cursor:pointer;user-select:none;position:relative}#th .rz{position:absolute;right:-4px;top:0;bottom:0;width:9px;cursor:col-resize;z-index:2;touch-action:none}#th .rz:hover,#th .rz.on{background:var(--ac);opacity:.5}body.rzing{cursor:col-resize;user-select:none}#th th.so:hover{color:var(--ac)}#th th.on{color:var(--ac)}
 #fbox{gap:6px 8px;margin-top:8px;font-size:.85rem}#fbox select,#fbox input{padding:4px 8px;font-size:.85rem}#fbox .on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.box.flash{box-shadow:0 0 0 4px var(--ac);transition:box-shadow .3s}
 #cimgx{position:absolute;top:-10px;right:-10px;width:28px;height:28px;padding:0;border-radius:50%;font-size:18px;line-height:26px;font-weight:700;pointer-events:auto;cursor:pointer;background:var(--s);color:var(--ink);border:2px solid var(--ln);box-shadow:0 2px 6px rgba(0,0,0,.25)}#cimgx:hover{border-color:var(--er);color:var(--er)}
 #cimg{position:fixed;left:8px;opacity:.97;z-index:30;background:var(--s);border:1px solid var(--ln);border-radius:12px;padding:6px;box-shadow:0 6px 20px rgba(0,0,0,.25);pointer-events:none}#cimg img{display:block;border-radius:8px}#cimg small{display:block;text-align:center;color:var(--mu);font-size:.65rem;margin-top:2px}#cimg.hide{display:none}
 #qty.qhi{background:var(--ac);color:#fff;font-weight:700;border-color:var(--ac)}
@@ -113,7 +114,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
 <div id="app" class="hide">
   <div class="row box">
     <b>Korttivarasto</b><span id="who" class="mu"></span>
-    <button class="g sp" id="sb">Myydyt kortit</button><button class="g" id="sto">Tilastot</button><button class="g" id="hi">Historia</button><button class="g hide" id="rp">Myyntiraportti</button><button class="g hide" id="ad">Pääkäyttäjä</button><details class="menu" id="mm"><summary>Lisää ▾</summary><div class="mmb"><button class="g" id="ref">Päivitä</button><button class="g hide" id="hp">Hintapäivitys</button><button class="g" id="tr">Roskakori</button><button class="g" id="xt">Vienti</button><button class="g" id="bk">Lataa varmuuskopio</button><button class="g" id="st">Asetukset</button><button class="g" id="oh">Ohjeet</button></div></details><button class="g" id="out">Kirjaudu ulos</button>
+    <button class="sp" id="tuo" title="Valitse tuotava CSV-tiedosto (tuonti-ikkuna on sivun alaosassa)">Tuo CSV</button><button class="g" id="sb">Myydyt kortit</button><button class="g" id="sto">Tilastot</button><button class="g" id="hi">Historia</button><button class="g hide" id="rp">Myyntiraportti</button><button class="g hide" id="ad">Pääkäyttäjä</button><details class="menu" id="mm"><summary>Lisää ▾</summary><div class="mmb"><button class="g" id="ref">Päivitä</button><button class="g hide" id="hp">Hintapäivitys</button><button class="g" id="tr">Roskakori</button><button class="g" id="xt">Vienti</button><button class="g" id="bk">Lataa varmuuskopio</button><button class="g" id="st">Asetukset</button><button class="g" id="oh">Ohjeet</button></div></details><button class="g" id="out">Kirjaudu ulos</button>
   </div>
 
   <div class="box row hide" id="xbox">
@@ -143,7 +144,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}.dp{padding:16px}
   <div class="box wrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
   <div class="box">
     <div class="row">
-      <b>Tuo CSV</b>
+      <b id="tuoh">Tuo CSV</b>
       <input id="f" type="file" accept=".csv,text/csv">
       <button id="imp" disabled>Tuo tietokantaan</button>
       <button class="g" id="ck" disabled>Tarkista tiedosto</button>
@@ -1804,6 +1805,8 @@ function parseCSV(text) {
   return rows.filter(r => r.some(x => x.trim() !== ""));
 }
 
+// Yläpalkin Tuo CSV -nappi: avaa tiedostonvalinnan ja vierittää tuontilaatikon näkyviin
+$("tuo").onclick = () => { const b = $("f").closest(".box"); b.scrollIntoView({behavior: "smooth", block: "center"}); b.classList.add("flash"); setTimeout(() => b.classList.remove("flash"), 1600); $("f").click(); };
 $("f").onchange = async () => {
   const file = $("f").files[0]; pending = null; $("imp").disabled = true; $("ck").disabled = !lastFile;
   if (!file) return;
